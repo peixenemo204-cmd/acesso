@@ -1,0 +1,27 @@
+{
+ "versao": 1,
+ "atualizadoEm": "2026-11-26T21:26:40.634Z",
+ "config": {
+  "nomePlataforma": "Acessos",
+  "cidade": "Campos Belos, GO",
+  "logo": "",
+  "whatsapp": "",
+  "mensagemPadrao": "Olá! Vim pela plataforma de Acessos.",
+  "recompensa": {
+   "ativa": true,
+   "quantidade": 1,
+   "msgRecebida": "+{qtd} {acessos} {recebidos}!",
+   "msgJaRecebida": "Você já recebeu seu Acesso de hoje! Seu saldo está guardado. Volte amanhã para receber mais {qtd} {acessos}."
+  },
+  "textos": {},
+  "segredoCodigos": ""
+ },
+ "categorias": [],
+ "produtos": [],
+ "ofertas": [],
+ "anuncios": [],
+ "patrocinadores": [],
+ "codigosValidacao": [],
+ "codigosDevolucaoCancelados": [],
+ "contadorProdutos": 0
+}

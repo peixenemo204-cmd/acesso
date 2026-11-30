@@ -1,6 +1,6 @@
 {
- "versao": 1,
- "atualizadoEm": "2026-11-26T21:26:40.634Z",
+ "versao": 2,
+ "atualizadoEm": "2026-11-30T14:38:35.665Z",
  "config": {
   "nomePlataforma": "Acessos",
   "cidade": "Campos Belos, GO",
@@ -13,15 +13,37 @@
    "msgRecebida": "+{qtd} {acessos} {recebidos}!",
    "msgJaRecebida": "Você já recebeu seu Acesso de hoje! Seu saldo está guardado. Volte amanhã para receber mais {qtd} {acessos}."
   },
-  "textos": {},
-  "segredoCodigos": ""
+  "textos": {
+   "comoFunciona": "Acessos são a moeda de recompensa da plataforma.\n\n- Abra o app todos os dias e receba Acessos automaticamente.\n- Acumule Acessos na sua Carteira.\n- Escolha um produto na Loja e copie o código dele.\n- Em Resgatar, informe o código, confira os dados e confirme.\n- Envie o pedido pelo WhatsApp para combinar a entrega ou a retirada.",
+   "regras": "- A recompensa diária é recebida uma vez por dia.\n- Não há perda de saldo por ausência.\n- O resgate só é concluído depois da confirmação do atendimento pelo WhatsApp.\n- A disponibilidade dos produtos pode mudar sem aviso.\n- Ofertas comerciais são de responsabilidade de cada anunciante e não consomem Acessos.",
+   "acessos": "Os Acessos são uma moeda interna de recompensa. Não têm valor em dinheiro, não podem ser transferidos e só podem ser usados em resgates de produtos e benefícios disponíveis na Loja.",
+   "armazenamentoLocal": "Seu saldo fica guardado apenas neste aparelho e neste navegador. Ele pode ser perdido ao apagar os dados do navegador ou ao trocar de aparelho, e não é sincronizado entre dispositivos.",
+   "politicaResgate": "- O saldo só é descontado depois que você confirma o resgate.\n- O pedido é confirmado manualmente pelo atendimento, via WhatsApp.\n- Se o pedido for recusado, você recebe um código de devolução pelo WhatsApp e pode resgatá-lo na Carteira para recuperar seus Acessos.\n- A entrega ou a retirada é combinada pelo WhatsApp.",
+   "contato": "Dúvidas? Fale com a gente pelo WhatsApp.",
+   "sobre": "Plataforma de recompensas e descoberta de produtos e ofertas locais."
+  },
+  "segredoCodigos": "TZDD346A7KYPHMYZQEK5W7MR"
  },
  "categorias": [],
- "produtos": [],
+ "produtos": [
+  {
+   "id": "p_mx2dxk852sfj2",
+   "codigo": "PRD-0001",
+   "criadoEm": "2026-11-29T22:02:40.421Z",
+   "nome": "Coca Cola 350ml",
+   "descricao": "Coca Cola lata de 350 ml",
+   "estabelecimento": "Acessos Loja",
+   "categoriaId": "",
+   "precoAcessos": 10,
+   "estoque": 1,
+   "status": "ativo",
+   "imagem": "media/prod-mx2dt92m6ja.jpg"
+  }
+ ],
  "ofertas": [],
  "anuncios": [],
  "patrocinadores": [],
  "codigosValidacao": [],
  "codigosDevolucaoCancelados": [],
- "contadorProdutos": 0
+ "contadorProdutos": 1
 }

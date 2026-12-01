@@ -14,8 +14,8 @@
     return `<article class="pcard ${ok ? '' : 'off'}">
       <a class="im" href="${E(href)}" aria-label="${E(p.nome)}"><img src="${E(AL.mediaUrl(p.imagem) || AL.PH)}" alt="${E(p.nome)}" loading="lazy" decoding="async">
         ${ok ? '' : '<span class="ribbon badge err">Indisponível</span>'}</a>
-      <div class="bd"><span class="tag">Para resgate</span><div class="nm">${E(p.nome)}</div><div class="es">${E(p.estabelecimento)}</div>
-        <div class="price" style="margin-top:2px">${AL.coinMini()} ${AL.int(p.precoAcessos)} <span class="small" style="font-weight:600">${AL.plural(p.precoAcessos, 'Acesso', 'Acessos')}</span></div>
+      <div class="bd"><span class="tag">${AL.ehReais(p) ? 'Compra em R$' : 'Para resgate'}</span><div class="nm">${E(p.nome)}</div><div class="es">${E(p.estabelecimento)}</div>
+        <div class="price" style="margin-top:2px">${AL.ehReais(p) ? E(AL.brl(p.precoReais)) : `${AL.coinMini()} ${AL.int(p.precoAcessos)} <span class="small" style="font-weight:600">${AL.plural(p.precoAcessos, 'Acesso', 'Acessos')}</span>`}</div>
         <a class="btn sm ${ok ? '' : 'disabled'} block" style="margin-top:8px" href="${E(href)}" ${ok ? '' : 'aria-disabled="true" tabindex="-1"'}>${E(P.ctx.produtoCta || 'Ver produto')}</a></div></article>`;
   };
   P.ofertaCard = function (v) {

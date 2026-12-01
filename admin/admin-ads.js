@@ -205,7 +205,7 @@
   ADM.formOferta = function (id, tipoNovo) {
     const S = ADM.S, o = id ? S.ofertas.find(x => x.id === id) : null, tipo = o ? o.tipo : (tipoNovo || 'comercial'), oid = o ? o.id : AL.rid('o');
     const catOpts = [['', 'Sem categoria']].concat(S.categorias.map(c => [c.id, c.nome + (c.ativa === false ? ' (desativada)' : '')]));
-    const prodOpts = [['', 'Selecione um produto…']].concat(S.produtos.map(p => [p.id, `${p.nome} — ${p.codigo}${p.status !== 'ativo' ? ' (pausado)' : ''}${p.estoque <= 0 ? ' (sem estoque)' : ''}`]));
+    const prodOpts = [['', 'Selecione um produto…']].concat(S.produtos.filter(p => !AL.ehReais(p)).map(p => [p.id, `${p.nome} — ${p.codigo}${p.status !== 'ativo' ? ' (pausado)' : ''}${p.estoque <= 0 ? ' (sem estoque)' : ''}`]));
     const dest = (o && o.destaque) || {};
     const grupoCom = `<div id="g-com">${ADM.campo('o-emp', 'Empresa', o && o.empresa, { req: 1 })}${ADM.campo('o-tit', 'Título', o && o.titulo, { req: 1 })}${ADM.campo('o-desc', 'Descrição', o && o.descricao, { area: 1 })}
       <label class="f">Imagem</label>${ADM.campoImagem('o-img', o && o.imagem, { max: 1400, prefixo: 'of' })}

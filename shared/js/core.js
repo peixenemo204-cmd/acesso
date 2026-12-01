@@ -175,6 +175,10 @@
   AL.produtoPorId = id => AL.cat.produtos.find(p => p.id === id) || null;
   AL.produtoDisponivel = p => !!p && p.status === 'ativo' && Number(p.estoque) > 0;
   AL.produtosPublicos = () => AL.cat.produtos.filter(p => p.status === 'ativo');
+  /* Produtos podem ser vendidos em ACESSOS (padrão) ou em REAIS (moeda:'reais', preço em precoReais). Compra em reais é combinada pelo WhatsApp e não usa saldo. */
+  AL.ehReais = p => !!p && p.moeda === 'reais';
+  AL.msgCompraReais = p => `${AL.cfg().mensagemPadrao || 'Olá!'}\n\n*Compra em dinheiro (R$)*\nProduto: ${p.nome}\nCódigo do produto: ${p.codigo}\nValor: ${AL.brl(p.precoReais)}\n\nQuero comprar este produto. Como combinamos o pagamento e a entrega ou retirada?`;
+  AL.waCompraLink = p => AL.waLink(AL.cfg().whatsapp, AL.msgCompraReais(p));
   AL.categoriasAtivas = () => AL.cat.categorias.filter(c => c.ativa !== false);
   AL.categoriaNome = id => { const c = AL.cat.categorias.find(x => x.id === id); return c ? c.nome : ''; };
   AL.validadeTxt = o => {
@@ -187,7 +191,7 @@
   AL.ofertaView = function (o) {
     if (o.tipo === 'resgate') {
       const p = AL.produtoPorId(o.produtoId);
-      if (!p || p.status !== 'ativo') return null;
+      if (!p || p.status !== 'ativo' || AL.ehReais(p)) return null;
       return { o, tipo: 'resgate', id: o.id, titulo: o.titulo || p.nome, empresa: p.estabelecimento, imagem: p.imagem, descricao: o.descricao || p.descricao, produto: p,
         precoAcessos: p.precoAcessos, codigo: p.codigo, categoriaId: p.categoriaId, indisponivel: Number(p.estoque) <= 0, condicoes: o.condicoes || '', inicio: o.inicio, fim: o.fim };
     }

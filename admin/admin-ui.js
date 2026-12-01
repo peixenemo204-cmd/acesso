@@ -117,7 +117,7 @@
           b.querySelector('#p-list').innerHTML = l.length ? l.map(p => `<div class="arow"><div class="thumb"><img src="${E(AL.mediaUrl(p.imagem) || AL.PH)}" alt=""></div>
             <div class="grow"><div class="row wrap" style="gap:6px"><b>${E(p.nome)}</b>${p.status === 'ativo' ? '<span class="badge ok">Ativo</span>' : '<span class="badge warn">Pausado</span>'}${Number(p.estoque) <= 0 ? '<span class="badge err">Esgotado</span>' : Number(p.estoque) <= ADM.LIMITE_BAIXO ? '<span class="badge warn">Estoque baixo</span>' : ''}</div>
               <div class="small muted">${E(p.estabelecimento)} · <code>${E(p.codigo)}</code>${p.categoriaId ? ' · ' + E(AL.categoriaNome(p.categoriaId) || 'categoria removida') : ''}</div>
-              <div class="small"><span class="gold">${AL.acessosTxt(p.precoAcessos)}</span> · estoque ${AL.int(p.estoque)}</div></div>
+              <div class="small"><span class="gold">${AL.ehReais(p) ? E(AL.brl(p.precoReais)) + '</span> <span class="badge mut">Compra em R$</span>' : AL.acessosTxt(p.precoAcessos) + '</span>'} · estoque ${AL.int(p.estoque)}</div></div>
             <div class="acts-r"><button class="btn sm soft" data-a="ed" data-id="${p.id}">${AL.ico('edit')} Editar</button><button class="btn sm ghost" data-a="ps" data-id="${p.id}">${p.status === 'ativo' ? 'Pausar' : 'Reativar'}</button><button class="btn sm ghost" data-a="rm" data-id="${p.id}" aria-label="Excluir ${E(p.nome)}">${AL.ico('trash')}</button></div></div>`).join('')
             : (S.produtos.length ? AL.estadoHtml('🔎', 'Nenhum produto encontrado', 'Ajuste a busca ou o filtro.') : AL.estadoHtml('📦', 'Nenhum produto cadastrado', 'Toque em “Novo produto” para começar.'));
         };
@@ -146,20 +146,34 @@
       html: `<div id="pf">${ADM.campoImagem('p-img', p && p.imagem, { max: 1200, prefixo: 'prod', dica: 'Foto do produto (galeria ou câmera). É reduzida e otimizada automaticamente.' })}
         ${ADM.campo('p-nome', 'Nome do produto', p && p.nome, { req: 1 })}${ADM.campo('p-desc', 'Descrição', p && p.descricao, { area: 1 })}${ADM.campo('p-est', 'Estabelecimento', p && p.estabelecimento, { req: 1 })}
         <label class="f" for="p-cat">Categoria (opcional)</label><select class="inp" id="p-cat">${ADM.opts(catOpts, p ? p.categoriaId || '' : '')}</select>
-        <div class="row" style="gap:12px"><div class="grow">${ADM.campo('p-preco', 'Preço em Acessos', p && p.precoAcessos, { req: 1, tipo: 'number', min: 1, step: 1, inputmode: 'numeric' })}</div><div class="grow">${ADM.campo('p-estq', 'Estoque', p ? p.estoque : 1, { req: 1, tipo: 'number', min: 0, step: 1, inputmode: 'numeric' })}</div></div>
+        <label class="f" for="p-moeda">Como este produto é vendido?</label><select class="inp" id="p-moeda">${ADM.opts([['acessos', 'Em Acessos (resgate pelo app Acessos)'], ['reais', 'Em Reais, R$ (compra pelo WhatsApp)']], AL.ehReais(p) ? 'reais' : 'acessos')}</select>
+        <div class="hint" id="p-moeda-h"></div>
+        <div class="row" style="gap:12px"><div class="grow"><div id="g-pac" class="${AL.ehReais(p) ? 'hidden' : ''}">${ADM.campo('p-preco', 'Preço em Acessos', p && !AL.ehReais(p) ? p.precoAcessos : '', { req: 1, tipo: 'number', min: 1, step: 1, inputmode: 'numeric' })}</div>
+          <div id="g-prs" class="${AL.ehReais(p) ? '' : 'hidden'}">${ADM.campo('p-reais', 'Preço em Reais (R$)', p && AL.ehReais(p) ? String(p.precoReais).replace('.', ',') : '', { req: 1, inputmode: 'decimal', ph: 'Ex.: 12,50' })}</div></div><div class="grow">${ADM.campo('p-estq', 'Estoque', p ? p.estoque : 1, { req: 1, tipo: 'number', min: 0, step: 1, inputmode: 'numeric' })}</div></div>
         <label class="f">Código do produto</label><div class="codebox"><code>${p ? E(p.codigo) : 'Gerado automaticamente ao salvar'}</code></div><div class="hint">O código é permanente: não muda ao editar nem é reutilizado depois de excluir.</div>
         <label class="f" for="p-st">Status</label><select class="inp" id="p-st">${ADM.opts([['ativo', 'Ativo (visível ao público)'], ['pausado', 'Pausado (oculto)']], p ? p.status : 'ativo')}</select>
         <div class="acts"><button class="btn ghost" id="p-cancel">Cancelar</button><button class="btn" id="p-save">Salvar produto</button></div></div>`,
       onMount(el, close) {
         ADM.ligarImagens(el); el.querySelector('#p-cancel').onclick = () => close(null);
+        const selM = el.querySelector('#p-moeda');
+        const moedaUi = () => {
+          const r = selM.value === 'reais';
+          el.querySelector('#g-pac').classList.toggle('hidden', r); el.querySelector('#g-prs').classList.toggle('hidden', !r);
+          el.querySelector('#p-moeda-h').textContent = r ? 'O cliente verá o preço em R$ e um botão “Comprar pelo WhatsApp”. Não usa nem desconta Acessos.' : 'O cliente resgata com o código no app Acessos, usando o saldo de Acessos.';
+        };
+        selM.onchange = moedaUi; moedaUi();
         el.querySelector('#p-save').onclick = () => {
-          const nome = ADM.v(el, 'p-nome'), est = ADM.v(el, 'p-est'), preco = ADM.num(ADM.v(el, 'p-preco')), estq = ADM.num(ADM.v(el, 'p-estq'));
+          const reais = selM.value === 'reais';
+          const nome = ADM.v(el, 'p-nome'), est = ADM.v(el, 'p-est'), preco = ADM.num(ADM.v(el, 'p-preco')), precoR = ADM.num(ADM.v(el, 'p-reais')), estq = ADM.num(ADM.v(el, 'p-estq'));
           let ok = true;
           ok = ADM.erro(el, 'p-nome', nome ? '' : 'Informe o nome.') && ok; ok = ADM.erro(el, 'p-est', est ? '' : 'Informe o estabelecimento.') && ok;
-          ok = ADM.erro(el, 'p-preco', Number.isInteger(preco) && preco >= 1 ? '' : 'Informe um preço inteiro, de 1 Acesso ou mais.') && ok;
+          if (reais) {
+            ok = ADM.erro(el, 'p-reais', precoR > 0 && Math.round(precoR * 100) / 100 === precoR ? '' : 'Informe o preço em reais, maior que zero e com até 2 casas decimais (ex.: 12,50).') && ok;
+            if (ok && p && !AL.ehReais(p) && S.ofertas.some(o => o.tipo === 'resgate' && o.produtoId === p.id)) { AL.toast('Este produto está em uma oferta de resgate (que usa Acessos). Exclua ou altere a oferta antes de vender em Reais.', 'err'); return; }
+          } else ok = ADM.erro(el, 'p-preco', Number.isInteger(preco) && preco >= 1 ? '' : 'Informe um preço inteiro, de 1 Acesso ou mais.') && ok;
           ok = ADM.erro(el, 'p-estq', Number.isInteger(estq) && estq >= 0 ? '' : 'Informe o estoque (número inteiro, 0 ou mais).') && ok;
           if (!ok) return;
-          const dados = { nome, descricao: ADM.v(el, 'p-desc'), estabelecimento: est, categoriaId: ADM.v(el, 'p-cat'), precoAcessos: preco, estoque: estq, status: ADM.v(el, 'p-st'), imagem: ADM.valImagem(el, 'p-img') };
+          const dados = { nome, descricao: ADM.v(el, 'p-desc'), estabelecimento: est, categoriaId: ADM.v(el, 'p-cat'), moeda: reais ? 'reais' : 'acessos', precoAcessos: reais ? 0 : preco, precoReais: reais ? precoR : null, estoque: estq, status: ADM.v(el, 'p-st'), imagem: ADM.valImagem(el, 'p-img') };
           if (p) Object.assign(p, dados);
           else {
             let n = Math.max(Number(S.contadorProdutos) || 0, ...S.produtos.map(x => parseInt(String(x.codigo).replace(/\D/g, ''), 10) || 0)) + 1;

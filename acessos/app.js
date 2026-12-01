@@ -147,7 +147,16 @@
           inp.addEventListener('keydown', e => { if (e.key === 'Enter') consultar(); });
           const bt = box.querySelector('#rg-confirm'); if (bt) bt.onclick = () => confirmar(prod);
         }
+        function detalheReais(p) {
+          const link = AL.waCompraLink(p);
+          return `<article class="card mt glow"><div class="row" style="align-items:flex-start"><div style="width:88px;height:88px;border-radius:14px;overflow:hidden;flex:none;background:var(--card2)"><img src="${E(AL.mediaUrl(p.imagem) || AL.PH)}" alt="${E(p.nome)}" style="width:100%;height:100%;object-fit:cover"></div>
+            <div class="grow"><h2>${E(p.nome)}</h2><div class="small muted">${E(p.estabelecimento)}</div><div class="price mt" style="font-size:1.2rem">${E(AL.brl(p.precoReais))}</div></div></div>
+            <dl class="kv mt"><dt>Código</dt><dd>${E(p.codigo)}</dd><dt>Forma de compra</dt><dd>Dinheiro (R$)</dd></dl>
+            <div class="notice warn mt">${AL.ico('info')}<span><b>Este produto é vendido em dinheiro, não em Acessos.</b> Seu saldo não será usado nem descontado. Para comprar, envie o pedido pelo WhatsApp: o atendimento confirma a disponibilidade e combina pagamento e entrega ou retirada.</span></div>
+            ${link ? `<a class="btn gold block mt" href="${E(link)}" target="_blank" rel="noopener noreferrer">${AL.ico('wa')} Comprar pelo WhatsApp</a>` : `<div class="notice err mt">${AL.ico('alert')}<span>O número de WhatsApp do atendimento ainda não foi configurado.</span></div>`}</article>`;
+        }
         function detalhe(p) {
+          if (AL.ehReais(p)) return detalheReais(p);
           const u = AL.user.get(), apos = u.saldo - p.precoAcessos, falta = p.precoAcessos - u.saldo;
           return `<article class="card mt glow"><div class="row" style="align-items:flex-start"><div style="width:88px;height:88px;border-radius:14px;overflow:hidden;flex:none;background:var(--card2)"><img src="${E(AL.mediaUrl(p.imagem) || AL.PH)}" alt="${E(p.nome)}" style="width:100%;height:100%;object-fit:cover"></div>
             <div class="grow"><h2>${E(p.nome)}</h2><div class="small muted">${E(p.estabelecimento)}</div><div class="price mt" style="font-size:1.2rem">${AL.coinMini()} ${AL.int(p.precoAcessos)} ${AL.plural(p.precoAcessos, 'Acesso', 'Acessos')}</div></div></div>

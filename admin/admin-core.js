@@ -85,9 +85,11 @@
     try { if (crypto && crypto.subtle) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt)); return 's:' + Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''); } } catch (e) {}
     return 'f:' + AL.hash53(salt).toString(36);
   };
-  ADM.temSenha = () => !!AL.store.get(K.senha, null);
+  /* Senha padrão pré-configurada (hash). Continua sendo apenas uma barreira visual local. Se o proprietário trocar a senha em Configurações, vale a nova. */
+  ADM.SENHA_PADRAO = ['s:da2e183e585f2054629446c381562ddf01dbea3e05aca32beb29600292d22a21', 'f:2680tgcpujw'];
+  ADM.temSenha = () => true;
   ADM.definirSenha = async s => AL.store.set(K.senha, await ADM.hashSenha(s));
-  ADM.conferirSenha = async s => AL.store.get(K.senha, null) === await ADM.hashSenha(s);
+  ADM.conferirSenha = async s => { const h = await ADM.hashSenha(s), salva = AL.store.get(K.senha, null); return salva ? salva === h : ADM.SENHA_PADRAO.includes(h); };
   ADM.logado = () => { try { return sessionStorage.getItem('admin.sessao') === '1'; } catch (e) { return false; } };
   ADM.entrar = () => { try { sessionStorage.setItem('admin.sessao', '1'); } catch (e) {} };
   ADM.sair = () => { try { sessionStorage.removeItem('admin.sessao'); } catch (e) {} };

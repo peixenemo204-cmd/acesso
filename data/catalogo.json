@@ -1,6 +1,6 @@
 {
- "versao": 2,
- "atualizadoEm": "2026-11-30T14:38:35.665Z",
+ "versao": 3,
+ "atualizadoEm": "2026-12-01T23:16:34.596Z",
  "config": {
   "nomePlataforma": "Acessos",
   "cidade": "Campos Belos, GO",
@@ -41,8 +41,150 @@
   }
  ],
  "ofertas": [],
- "anuncios": [],
- "patrocinadores": [],
+ "anuncios": [
+  {
+   "id": "a_mx5aeyxaq5xrw",
+   "empresa": "Banco do Brasil",
+   "titulo": "Venha para o melhor bando do Brasil",
+   "descricao": "Organize suas finanças",
+   "formato": "banner",
+   "imagem": "media/ad-mx5adcc8utu.jpg",
+   "videoUrl": "",
+   "cta": "",
+   "destino": {
+    "tipo": "nenhum"
+   },
+   "posicoes": [
+    "A2",
+    "A3",
+    "A4",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "prioridade": "alta",
+   "inicio": "",
+   "fim": "",
+   "frequencia": 0,
+   "status": "ativa"
+  },
+  {
+   "id": "a_mx5ahklkr96rd",
+   "empresa": "Banco do Brasil",
+   "titulo": "Banco do Brasil",
+   "descricao": "",
+   "formato": "card",
+   "imagem": "media/ad-mx5agmgcqx7.jpg",
+   "videoUrl": "",
+   "cta": "",
+   "destino": {
+    "tipo": "nenhum"
+   },
+   "posicoes": [
+    "A2",
+    "A3",
+    "A4",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "prioridade": "alta",
+   "inicio": "",
+   "fim": "",
+   "frequencia": 0,
+   "status": "ativa"
+  },
+  {
+   "id": "a_mx5ak844cwcqo",
+   "empresa": "Coca Cola",
+   "titulo": "Coca Cola",
+   "descricao": "Beba Coca Cola",
+   "formato": "banner",
+   "imagem": "media/ad-mx5ajfd6v66.jpg",
+   "videoUrl": "",
+   "cta": "",
+   "destino": {
+    "tipo": "nenhum"
+   },
+   "posicoes": [
+    "A2",
+    "A3",
+    "A4",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "prioridade": "alta",
+   "inicio": "",
+   "fim": "",
+   "frequencia": 0,
+   "status": "ativa"
+  },
+  {
+   "id": "a_mx5axfzdo7lt8",
+   "empresa": "Mc Donald´s",
+   "titulo": "Mc Donald´s",
+   "descricao": "",
+   "formato": "card",
+   "imagem": "media/ad-mx5auhabmcg.jpg",
+   "videoUrl": "",
+   "cta": "",
+   "destino": {
+    "tipo": "nenhum"
+   },
+   "posicoes": [
+    "A2",
+    "A3",
+    "A4",
+    "L2",
+    "L3",
+    "L4"
+   ],
+   "prioridade": "alta",
+   "inicio": "",
+   "fim": "",
+   "frequencia": 0,
+   "status": "ativa"
+  }
+ ],
+ "patrocinadores": [
+  {
+   "id": "s_mx5bb1dyv526v",
+   "empresa": "Banco do Brasil",
+   "segmento": "Banco",
+   "texto": "Suas finanças organizadas em um só lugar!",
+   "imagem": "media/pat-mx5bavqlre7.jpg",
+   "imagemTipo": "banner",
+   "destino": {
+    "tipo": "nenhum"
+   },
+   "cta": "",
+   "homes": [
+    "acessos"
+   ],
+   "inicio": "",
+   "fim": "",
+   "status": "ativa"
+  },
+  {
+   "id": "s_mx5bdlymywwdy",
+   "empresa": "Coca Cola",
+   "segmento": "Empresa de bebidas",
+   "texto": "Beba Coca Cola!",
+   "imagem": "media/pat-mx5bcu115qg.jpg",
+   "imagemTipo": "banner",
+   "destino": {
+    "tipo": "nenhum"
+   },
+   "cta": "",
+   "homes": [
+    "loja"
+   ],
+   "inicio": "",
+   "fim": "",
+   "status": "ativa"
+  }
+ ],
  "codigosValidacao": [],
  "codigosDevolucaoCancelados": [],
  "contadorProdutos": 1

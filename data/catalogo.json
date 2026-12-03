@@ -1,6 +1,6 @@
 {
- "versao": 4,
- "atualizadoEm": "2026-12-03T18:43:40.767Z",
+ "versao": 5,
+ "atualizadoEm": "2026-12-03T19:34:10.128Z",
  "config": {
   "nomePlataforma": "Acessos",
   "cidade": "Campos Belos, GO",
@@ -38,6 +38,66 @@
    "estoque": 1,
    "status": "ativo",
    "imagem": "media/prod-mx2dt92m6ja.jpg"
+  },
+  {
+   "id": "p_mx7xlqurvpyd8",
+   "codigo": "PRD-0002",
+   "criadoEm": "2026-12-03T19:12:12.339Z",
+   "nome": "PDF Pai rico Pai pobre",
+   "descricao": "",
+   "estabelecimento": "acesso Campos Belos",
+   "categoriaId": "",
+   "moeda": "acessos",
+   "precoAcessos": 15,
+   "precoReais": null,
+   "estoque": 1,
+   "status": "ativo",
+   "imagem": "media/prod-mx7xlyxpb9b.jpg"
+  },
+  {
+   "id": "p_mx7xoy8fzvemm",
+   "codigo": "PRD-0003",
+   "criadoEm": "2026-12-03T19:14:41.871Z",
+   "nome": "Receitas de bolo no pote",
+   "descricao": "Faça uma renda extra com bolo no pote",
+   "estabelecimento": "Acesso Campos Belos",
+   "categoriaId": "",
+   "moeda": "acessos",
+   "precoAcessos": 19,
+   "precoReais": null,
+   "estoque": 1,
+   "status": "ativo",
+   "imagem": "media/prod-mx7xmmazrv2.jpg"
+  },
+  {
+   "id": "p_mx7xrfzu214bt",
+   "codigo": "PRD-0004",
+   "criadoEm": "2026-12-03T19:16:38.202Z",
+   "nome": "O poder do hábito",
+   "descricao": "Aprenda mais sobre a importância dos HÁBITOS",
+   "estabelecimento": "Acesso Campos Belos",
+   "categoriaId": "",
+   "moeda": "acessos",
+   "precoAcessos": 15,
+   "precoReais": null,
+   "estoque": 1,
+   "status": "ativo",
+   "imagem": "media/prod-mx7xpqh9ass.jpg"
+  },
+  {
+   "id": "p_mx7xt8jxsl5m4",
+   "codigo": "PRD-0005",
+   "criadoEm": "2026-12-03T19:18:01.869Z",
+   "nome": "Como economizar dinheiro",
+   "descricao": "Economize mais e deixa de gastar dinheiro atoa",
+   "estabelecimento": "Acesso Campos Belos",
+   "categoriaId": "",
+   "moeda": "acessos",
+   "precoAcessos": 22,
+   "precoReais": null,
+   "estoque": 1,
+   "status": "ativo",
+   "imagem": "media/prod-mx7xrsyoax9.jpg"
   }
  ],
  "ofertas": [
@@ -64,6 +124,21 @@
    "destino": {
     "tipo": "nenhum"
    }
+  },
+  {
+   "id": "o_mx7xttpmx1t9e",
+   "criadoEm": "2026-12-03T19:19:47.720Z",
+   "tipo": "resgate",
+   "status": "ativa",
+   "inicio": "",
+   "fim": "",
+   "superOferta": true,
+   "destaque": {
+    "acessosHome": true,
+    "lojaHome": true
+   },
+   "produtoId": "p_mx7xlqurvpyd8",
+   "titulo": "Promoção para resgate"
   }
  ],
  "anuncios": [
@@ -212,5 +287,5 @@
  ],
  "codigosValidacao": [],
  "codigosDevolucaoCancelados": [],
- "contadorProdutos": 1
+ "contadorProdutos": 5
 }

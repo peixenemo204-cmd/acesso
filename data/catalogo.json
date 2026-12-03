@@ -1,6 +1,6 @@
 {
- "versao": 3,
- "atualizadoEm": "2026-12-01T23:16:34.596Z",
+ "versao": 4,
+ "atualizadoEm": "2026-12-03T18:43:40.767Z",
  "config": {
   "nomePlataforma": "Acessos",
   "cidade": "Campos Belos, GO",
@@ -40,7 +40,32 @@
    "imagem": "media/prod-mx2dt92m6ja.jpg"
   }
  ],
- "ofertas": [],
+ "ofertas": [
+  {
+   "id": "o_mx7waod3qnxqy",
+   "criadoEm": "2026-12-03T18:42:49.434Z",
+   "tipo": "comercial",
+   "status": "ativa",
+   "inicio": "",
+   "fim": "",
+   "superOferta": true,
+   "destaque": {
+    "acessosHome": true,
+    "lojaHome": true
+   },
+   "empresa": "Mercado Economico",
+   "titulo": "Os melhores salgadinhos estão aqui!",
+   "descricao": "Doritos sabor queijo nachos",
+   "imagem": "media/of-mx7wgupoeu4.jpg",
+   "precoPromo": 3,
+   "precoOriginal": 6,
+   "categoriaId": "",
+   "condicoes": "Apresentar o Cupon de desconto no balcão\nCupon: ECONOMICO0101",
+   "destino": {
+    "tipo": "nenhum"
+   }
+  }
+ ],
  "anuncios": [
   {
    "id": "a_mx5aeyxaq5xrw",

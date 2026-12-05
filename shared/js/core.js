@@ -195,9 +195,38 @@
       return { o, tipo: 'resgate', id: o.id, titulo: o.titulo || p.nome, empresa: p.estabelecimento, imagem: p.imagem, descricao: o.descricao || p.descricao, produto: p,
         precoAcessos: p.precoAcessos, codigo: p.codigo, categoriaId: p.categoriaId, indisponivel: Number(p.estoque) <= 0, condicoes: o.condicoes || '', inicio: o.inicio, fim: o.fim };
     }
+    if (o.tipo === 'desconto') {
+      return { o, tipo: 'desconto', id: o.id, titulo: o.titulo, empresa: o.empresa, imagem: o.imagem, descricao: o.descricao, precoOriginal: o.precoOriginal, precoDesconto: o.precoDesconto,
+        pct: AL.descPct(o.precoOriginal, o.precoDesconto), limiteUnidades: o.limiteUnidades || '', dias: o.dias || [], horaIni: o.horaIni || '', horaFim: o.horaFim || '', limiteUso: o.limiteUso || 'ilimitado',
+        endereco: o.endereco || '', categoriaId: o.categoriaId, condicoes: o.condicoes, inicio: o.inicio, fim: o.fim, destino: o.destino, indisponivel: false };
+    }
     return { o, tipo: 'comercial', id: o.id, titulo: o.titulo, empresa: o.empresa, imagem: o.imagem, descricao: o.descricao, precoPromo: o.precoPromo, precoOriginal: o.precoOriginal,
       categoriaId: o.categoriaId, condicoes: o.condicoes, inicio: o.inicio, fim: o.fim, destino: o.destino, indisponivel: false };
   };
+  /* ---- Desconto no balcão (oferta tipo 'desconto'): o cliente mostra o cupom ao vivo no estabelecimento. Sem Acessos; limite de uso é local (por aparelho). ---- */
+  AL.descPct = (orig, desc) => { orig = Number(orig); desc = Number(desc); return orig > 0 && desc >= 0 && desc < orig ? Math.round((1 - desc / orig) * 100) : 0; };
+  const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  AL.descDiasTxt = dias => {
+    const d = [...new Set((dias || []).map(Number))].filter(n => n >= 0 && n <= 6).sort((a, b) => a - b);
+    if (!d.length || d.length === 7) return '';
+    const gr = []; d.forEach(n => { const g = gr[gr.length - 1]; if (g && g[g.length - 1] === n - 1) g.push(n); else gr.push([n]); });
+    return gr.map(g => g.length >= 3 ? DIAS[g[0]] + ' a ' + DIAS[g[g.length - 1]] : g.map(n => DIAS[n]).join(', ')).join(', ');
+  };
+  AL.descQuandoTxt = v => [AL.descDiasTxt(v.dias), v.horaIni && v.horaFim ? `das ${v.horaIni} às ${v.horaFim}` : ''].filter(Boolean).join(', ');
+  const h2m = h => { const [a, b] = String(h || '0:0').split(':'); return (parseInt(a, 10) || 0) * 60 + (parseInt(b, 10) || 0); };
+  AL.descAgora = (v, agora) => {
+    agora = agora || new Date(); const dias = (v.dias || []).map(Number), motivo = 'Este desconto vale ' + AL.descQuandoTxt(v) + '.';
+    if (dias.length && dias.length < 7 && !dias.includes(agora.getDay())) return { ok: false, motivo };
+    if (v.horaIni && v.horaFim) { const m = agora.getHours() * 60 + agora.getMinutes(), a = h2m(v.horaIni), b = h2m(v.horaFim); if (!(a <= b ? m >= a && m <= b : m >= a || m <= b)) return { ok: false, motivo }; }
+    return { ok: true };
+  };
+  const DK = 'acessos.descontos.v1';
+  AL.descUso = {
+    get: id => (AL.store.get(DK, null) || {})[id] || { total: 0, ultimoDia: '' },
+    registrar(id) { const m = AL.store.get(DK, null) || {}; const u = m[id] || { total: 0, ultimoDia: '' }; m[id] = { total: u.total + 1, ultimoDia: AL.hoje() }; AL.store.set(DK, m); },
+    pode(v) { const u = AL.descUso.get(v.id); if (v.limiteUso === 'dia' && u.ultimoDia === AL.hoje()) return { ok: false, motivo: 'Você já usou este desconto hoje. Volte amanhã.' }; if (v.limiteUso === 'unico' && u.total >= 1) return { ok: false, motivo: 'Você já usou este desconto.' }; return { ok: true }; }
+  };
+  AL.descDisponivel = v => { const a = AL.descAgora(v); return a.ok ? AL.descUso.pode(v) : a; };
   AL.ofertasPublicas = () => AL.cat.ofertas.filter(o => AL.statusEfetivo(o) === 'ativa').map(AL.ofertaView).filter(Boolean);
   AL.ofertasDestaque = app => AL.cat.ofertas.filter(o => AL.statusEfetivo(o) === 'ativa' && o.destaque && (app === 'acessos' ? o.destaque.acessosHome : o.destaque.lojaHome)).map(AL.ofertaView).filter(Boolean);
 

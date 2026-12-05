@@ -175,10 +175,10 @@
   ADM.V.ofertas = function () {
     const S = ADM.S, u = ADM.ui.ofe;
     const ef = o => AL.statusEfetivo(o);
-    const filtros = [['todas', 'Todas'], ['comercial', 'Comerciais'], ['resgate', 'Resgate'], ['ativa', 'Ativas'], ['agendada', 'Agendadas'], ['encerrada', 'Encerradas'], ['rascunho', 'Rascunhos']];
-    const casa = (o, f) => f === 'todas' || (f === 'comercial' && o.tipo === 'comercial') || (f === 'resgate' && o.tipo === 'resgate') || ef(o) === f;
-    const html = `${ADM.pageHead('Ofertas', `<div class="row wrap"><button class="btn" id="o-com">${AL.ico('plus')} Oferta comercial</button><button class="btn gold" id="o-res">${AL.ico('plus')} Oferta de resgate</button></div>`)}
-      <div class="notice mb">${AL.ico('info')}<span><b>Comercial</b> não consome Acessos (condições do anunciante). <b>Resgate</b> usa um produto cadastrado, consome Acessos e segue o fluxo de resgate do app Acessos.</span></div>
+    const filtros = [['todas', 'Todas'], ['comercial', 'Comerciais'], ['resgate', 'Resgate'], ['desconto', 'Descontos'], ['ativa', 'Ativas'], ['agendada', 'Agendadas'], ['encerrada', 'Encerradas'], ['rascunho', 'Rascunhos']];
+    const casa = (o, f) => f === 'todas' || (f === 'comercial' && o.tipo === 'comercial') || (f === 'resgate' && o.tipo === 'resgate') || (f === 'desconto' && o.tipo === 'desconto') || ef(o) === f;
+    const html = `${ADM.pageHead('Ofertas', `<div class="row wrap"><button class="btn" id="o-com">${AL.ico('plus')} Oferta comercial</button><button class="btn gold" id="o-res">${AL.ico('plus')} Oferta de resgate</button><button class="btn" id="o-dsc">${AL.ico('plus')} Desconto no balcão</button></div>`)}
+      <div class="notice mb">${AL.ico('info')}<span><b>Comercial</b> não consome Acessos (condições do anunciante). <b>Resgate</b> usa um produto cadastrado, consome Acessos e segue o fluxo de resgate do app Acessos. <b>Desconto no balcão</b>: o cliente mostra um cupom ao vivo no comércio e recebe o desconto lá; não consome Acessos nem é registrado pelo painel.</span></div>
       ${ADM.chipsF(filtros.map(([v, t]) => [v, t, S.ofertas.filter(o => casa(o, v)).length]), u.f, 'of')}<div class="col mt" id="o-list"></div>`;
     return {
       html,
@@ -188,11 +188,11 @@
           const p = o.tipo === 'resgate' ? AL.produtoPorId(o.produtoId) : null; const v = AL.ofertaView(o) || {};
           const titulo = o.tipo === 'resgate' ? (o.titulo || (p ? p.nome : 'Produto removido')) : o.titulo;
           const img = o.tipo === 'resgate' ? (p && p.imagem) : o.imagem;
-          return `<div class="arow"><div class="thumb"><img src="${E(AL.mediaUrl(img) || AL.PH)}" alt=""></div><div class="grow"><div class="row wrap" style="gap:6px"><b>${E(titulo)}</b>${o.tipo === 'resgate' ? '<span class="badge gold">Resgate</span>' : '<span class="badge">Comercial</span>'}${ADM.estadoBadge(o)}${o.destaque && (o.destaque.acessosHome || o.destaque.lojaHome) ? '<span class="badge gold">Destaque</span>' : ''}${o.superOferta ? '<span class="badge gold">Super oferta</span>' : ''}</div>
-            <div class="small muted">${o.tipo === 'resgate' ? (p ? `${E(p.nome)} · ${E(p.codigo)} · ${AL.acessosTxt(p.precoAcessos)} · estoque ${p.estoque}` : '<span class="err">Produto removido: oferta não aparece</span>') : `${E(o.empresa)}${o.precoPromo !== '' && o.precoPromo != null ? ' · ' + E(AL.brl(o.precoPromo)) : ''}`}</div>
+          return `<div class="arow"><div class="thumb"><img src="${E(AL.mediaUrl(img) || AL.PH)}" alt=""></div><div class="grow"><div class="row wrap" style="gap:6px"><b>${E(titulo)}</b>${o.tipo === 'resgate' ? '<span class="badge gold">Resgate</span>' : o.tipo === 'desconto' ? '<span class="badge ok">Desconto</span>' : '<span class="badge">Comercial</span>'}${ADM.estadoBadge(o)}${o.destaque && (o.destaque.acessosHome || o.destaque.lojaHome) ? '<span class="badge gold">Destaque</span>' : ''}${o.superOferta ? '<span class="badge gold">Super oferta</span>' : ''}</div>
+            <div class="small muted">${o.tipo === 'resgate' ? (p ? `${E(p.nome)} · ${E(p.codigo)} · ${AL.acessosTxt(p.precoAcessos)} · estoque ${p.estoque}` : '<span class="err">Produto removido: oferta não aparece</span>') : (o.tipo === 'desconto' ? `${E(o.empresa)} · ${E(AL.brl(o.precoDesconto))} (de ${E(AL.brl(o.precoOriginal))}) · ${AL.descPct(o.precoOriginal, o.precoDesconto)}% OFF` : `${E(o.empresa)}${o.precoPromo !== '' && o.precoPromo != null ? ' · ' + E(AL.brl(o.precoPromo)) : ''}`)}</div>
             <div class="small muted">${datas(o)}</div></div>${botoes(o.id, o, false)}</div>`;
         }).join('') : (S.ofertas.length ? AL.estadoHtml('🔎', 'Nenhuma oferta neste filtro', '') : AL.estadoHtml('🏷️', 'Nenhuma oferta', 'Crie uma oferta comercial ou de resgate.'));
-        b.querySelector('#o-com').onclick = () => ADM.formOferta(null, 'comercial'); b.querySelector('#o-res').onclick = () => ADM.formOferta(null, 'resgate');
+        b.querySelector('#o-com').onclick = () => ADM.formOferta(null, 'comercial'); b.querySelector('#o-res').onclick = () => ADM.formOferta(null, 'resgate'); b.querySelector('#o-dsc').onclick = () => ADM.formOferta(null, 'desconto');
         b.addEventListener('click', e => {
           const f = e.target.closest('[data-of]'); if (f) { u.f = f.dataset.of; ADM.render(); return; }
           const a = e.target.closest('[data-a]'); if (!a) return; const o = S.ofertas.find(x => x.id === a.dataset.id); if (!o) return;
@@ -215,9 +215,22 @@
       ${ADM.destinoCampos('o-d', o && o.destino, ['whatsapp', 'instagram', 'maps', 'website', 'oferta', 'nenhum'])}</div>`;
     const grupoRes = `<div id="g-res"><label class="f" for="o-prod">Produto cadastrado <span class="req">*</span></label><select class="inp" id="o-prod">${ADM.opts(prodOpts, o ? o.produtoId : '')}</select><div class="hint err hidden" id="o-prod-e"></div><div id="o-prodinfo" class="mt"></div>
       ${ADM.campo('o-rtit', 'Título promocional (opcional)', o && tipo === 'resgate' ? o.titulo : '', { dica: 'Se vazio, usa o nome do produto.' })}</div>`;
+    const DIAS_OPTS = [['0', 'Dom'], ['1', 'Seg'], ['2', 'Ter'], ['3', 'Qua'], ['4', 'Qui'], ['5', 'Sex'], ['6', 'Sáb']];
+    const grupoDesc = `<div id="g-dsc">${ADM.campo('o-emp', 'Comércio (empresa)', o && o.empresa, { req: 1 })}${ADM.campo('o-tit', 'Produto com desconto', o && o.titulo, { req: 1, ph: 'Ex.: Pão francês (unidade)' })}${ADM.campo('o-desc', 'Descrição (opcional)', o && o.descricao, { area: 1 })}
+      <label class="f">Imagem</label>${ADM.campoImagem('o-img', o && o.imagem, { max: 1400, prefixo: 'of' })}
+      <div class="row" style="gap:12px"><div class="grow">${ADM.campo('o-po', 'Preço normal (R$)', o && o.precoOriginal, { req: 1, tipo: 'number', min: 0, step: '0.01', inputmode: 'decimal', ph: 'Ex.: 1,00' })}</div><div class="grow">${ADM.campo('o-pd', 'Preço com desconto (R$)', o && o.precoDesconto, { req: 1, tipo: 'number', min: 0, step: '0.01', inputmode: 'decimal', ph: 'Ex.: 0,50' })}</div></div>
+      <div class="hint" id="o-pct"></div>
+      ${ADM.campo('o-lu', 'Limite de unidades por cliente (opcional)', o && o.limiteUnidades, { tipo: 'number', min: 1, step: 1, inputmode: 'numeric', dica: 'Aparece no cupom. Quem confere é o atendente.' })}
+      <label class="f">Dias em que vale <span class="muted small">(nenhum marcado = todos os dias)</span></label><div>${ADM.checks('o-dias', DIAS_OPTS, ((o && o.dias) || []).map(String))}</div>
+      <div class="row" style="gap:12px"><div class="grow">${ADM.campo('o-hi', 'Horário inicial (opcional)', o && o.horaIni, { tipo: 'time' })}</div><div class="grow">${ADM.campo('o-hf', 'Horário final (opcional)', o && o.horaFim, { tipo: 'time' })}</div></div>
+      <label class="f" for="o-uso">Quantas vezes o cliente pode usar</label><select class="inp" id="o-uso">${ADM.opts([['ilimitado', 'Sem limite'], ['dia', '1 vez por dia'], ['unico', '1 vez no total']], o ? o.limiteUso || 'ilimitado' : 'ilimitado')}</select><div class="hint">O controle é local, por aparelho (pode ser burlado). O atendente é quem confere no balcão.</div>
+      ${ADM.campo('o-end', 'Endereço (opcional)', o && o.endereco)}
+      <label class="f" for="o-cat">Categoria</label><select class="inp" id="o-cat">${ADM.opts(catOpts, o ? o.categoriaId || '' : '')}</select>
+      ${ADM.campo('o-cond', 'Condições', o && o.condicoes, { area: 1, dica: 'Combinadas com o comerciante. Não consome Acessos.' })}
+      ${ADM.destinoCampos('o-d', o && o.destino, ['maps', 'whatsapp', 'instagram', 'website', 'nenhum'])}</div>`;
     AL.sheet({
-      titulo: (o ? 'Editar ' : 'Nova ') + (tipo === 'resgate' ? 'oferta de resgate' : 'oferta comercial'), largo: true, fixo: true, semFoco: true,
-      html: `<div>${tipo === 'resgate' ? grupoRes : grupoCom}
+      titulo: (o ? 'Editar ' : 'Nova ') + (tipo === 'resgate' ? 'oferta de resgate' : tipo === 'desconto' ? 'desconto no balcão' : 'oferta comercial'), largo: true, fixo: true, semFoco: true,
+      html: `<div>${tipo === 'resgate' ? grupoRes : tipo === 'desconto' ? grupoDesc : grupoCom}
         <div class="row" style="gap:12px"><div class="grow">${ADM.campo('o-ini', 'Início da exibição', o && o.inicio, { tipo: 'date' })}</div><div class="grow">${ADM.campo('o-fim', 'Fim da exibição', o && o.fim, { tipo: 'date' })}</div></div>
         <label class="switch mt"><input type="checkbox" id="o-dest" ${dest.acessosHome || dest.lojaHome ? 'checked' : ''}><span>Destacar oferta</span></label>
         <div id="o-dest-box" class="${dest.acessosHome || dest.lojaHome ? '' : 'hidden'}" style="margin-top:6px">${ADM.checks('o-home', HOMES, [dest.acessosHome ? 'acessos' : '', dest.lojaHome ? 'loja' : ''])}</div>
@@ -227,7 +240,11 @@
       onMount(el, close) {
         ADM.ligarImagens(el); el.querySelector('#o-cancel').onclick = () => close(null);
         el.querySelector('#o-dest').onchange = e => el.querySelector('#o-dest-box').classList.toggle('hidden', !e.target.checked);
-        if (tipo === 'comercial') ADM.ligarDestino(el, 'o-d', o && o.destino, { selfId: oid });
+        if (tipo === 'desconto') {
+          const pc = () => { const a = ADM.num(ADM.v(el, 'o-po')), b = ADM.num(ADM.v(el, 'o-pd')); el.querySelector('#o-pct').textContent = a > 0 && b >= 0 && b < a ? `Desconto de ${AL.descPct(a, b)}% (economia de ${AL.brl(a - b)})` : ''; };
+          el.querySelector('#o-po').oninput = pc; el.querySelector('#o-pd').oninput = pc; pc();
+        }
+        if (tipo === 'comercial' || tipo === 'desconto') ADM.ligarDestino(el, 'o-d', o && o.destino, { selfId: oid });
         else {
           const sel = el.querySelector('#o-prod'), info = el.querySelector('#o-prodinfo');
           const mostra = () => { const p = AL.produtoPorId(sel.value); info.innerHTML = p ? `<div class="arow"><div class="thumb"><img src="${E(AL.mediaUrl(p.imagem) || AL.PH)}" alt=""></div><div class="grow"><b>${E(p.nome)}</b><div class="small muted">${E(p.estabelecimento)} · <code>${E(p.codigo)}</code></div><div class="small"><span class="gold">${AL.acessosTxt(p.precoAcessos)}</span> · estoque ${p.estoque}${p.estoque <= 0 ? ' <span class="err">(oferta ficará indisponível)</span>' : ''}${p.status !== 'ativo' ? ' <span class="warn">(produto pausado: oferta não aparece)</span>' : ''}</div></div></div><div class="hint">Foto, preço, código e estoque acompanham o cadastro do produto.</div>` : ''; };
@@ -241,6 +258,15 @@
           if (tipo === 'resgate') {
             const pid = ADM.v(el, 'o-prod'); const e = el.querySelector('#o-prod-e'); e.textContent = pid ? '' : 'Selecione o produto.'; e.classList.toggle('hidden', !!pid); ok = ok && !!pid;
             Object.assign(d, { produtoId: pid, titulo: ADM.v(el, 'o-rtit') });
+          } else if (tipo === 'desconto') {
+            const emp = ADM.v(el, 'o-emp'), tit = ADM.v(el, 'o-tit'); ok = ADM.erro(el, 'o-emp', emp ? '' : 'Informe o comércio.') && ok; ok = ADM.erro(el, 'o-tit', tit ? '' : 'Informe o produto com desconto.') && ok;
+            const po = ADM.num(ADM.v(el, 'o-po')), pd = ADM.num(ADM.v(el, 'o-pd')), lu = ADM.v(el, 'o-lu') === '' ? '' : ADM.num(ADM.v(el, 'o-lu')), hi = ADM.v(el, 'o-hi'), hf = ADM.v(el, 'o-hf');
+            ok = ADM.erro(el, 'o-po', typeof po === 'number' && po > 0 ? '' : 'Informe o preço normal, maior que zero.') && ok;
+            ok = ADM.erro(el, 'o-pd', typeof pd === 'number' && pd >= 0 && ADM.v(el, 'o-pd') !== '' ? (typeof po === 'number' && pd >= po ? 'O preço com desconto deve ser menor que o preço normal.' : '') : 'Informe o preço com desconto.') && ok;
+            ok = ADM.erro(el, 'o-lu', lu === '' || (Number.isInteger(lu) && lu >= 1) ? '' : 'Informe um número inteiro, de 1 ou mais.') && ok;
+            ok = ADM.erro(el, 'o-hi', (hi && !hf) ? 'Informe também o horário final.' : '') && ok; ok = ADM.erro(el, 'o-hf', (hf && !hi) ? 'Informe também o horário inicial.' : '') && ok;
+            const dd = ADM.lerDestino(el, 'o-d', { selfId: oid }); ok = dd.ok && ok;
+            Object.assign(d, { empresa: emp, titulo: tit, descricao: ADM.v(el, 'o-desc'), imagem: ADM.valImagem(el, 'o-img'), precoOriginal: po, precoDesconto: pd, limiteUnidades: lu, dias: ADM.marcados(el, 'o-dias').map(Number), horaIni: hi, horaFim: hf, limiteUso: ADM.v(el, 'o-uso'), endereco: ADM.v(el, 'o-end'), categoriaId: ADM.v(el, 'o-cat'), condicoes: ADM.v(el, 'o-cond'), destino: dd.destino });
           } else {
             const emp = ADM.v(el, 'o-emp'), tit = ADM.v(el, 'o-tit'); ok = ADM.erro(el, 'o-emp', emp ? '' : 'Informe a empresa.') && ok; ok = ADM.erro(el, 'o-tit', tit ? '' : 'Informe o título.') && ok;
             const pp = ADM.v(el, 'o-pp') === '' ? '' : ADM.num(ADM.v(el, 'o-pp')), po = ADM.v(el, 'o-po') === '' ? '' : ADM.num(ADM.v(el, 'o-po'));

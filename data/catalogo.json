@@ -1,6 +1,6 @@
 {
- "versao": 5,
- "atualizadoEm": "2026-12-03T19:34:10.128Z",
+ "versao": 6,
+ "atualizadoEm": "2026-12-05T18:26:36.719Z",
  "config": {
   "nomePlataforma": "Acessos",
   "cidade": "Campos Belos, GO",
@@ -139,6 +139,44 @@
    },
    "produtoId": "p_mx7xlqurvpyd8",
    "titulo": "Promoção para resgate"
+  },
+  {
+   "id": "o_mxamuwgds39o3",
+   "criadoEm": "2026-12-05T17:16:12.079Z",
+   "tipo": "desconto",
+   "status": "ativa",
+   "inicio": "",
+   "fim": "",
+   "superOferta": false,
+   "destaque": {
+    "acessosHome": true,
+    "lojaHome": true
+   },
+   "empresa": "Big Pão",
+   "titulo": "Pão Francês",
+   "descricao": "Pão Francês á unidade",
+   "imagem": "media/of-mxao3i7vem4.jpg",
+   "precoOriginal": 1,
+   "precoDesconto": 0.5,
+   "limiteUnidades": 10,
+   "dias": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "horaIni": "",
+   "horaFim": "",
+   "limiteUso": "ilimitado",
+   "endereco": "",
+   "categoriaId": "",
+   "condicoes": "apresente no balcão o cupom: BigPão10",
+   "destino": {
+    "tipo": "nenhum"
+   }
   }
  ],
  "anuncios": [

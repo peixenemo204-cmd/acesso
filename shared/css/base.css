@@ -1,25 +1,26 @@
 /* ==========================================================
    Base visual compartilhada — Acessos · Loja · Admin
-   Tema escuro premium: roxo (interação) + dourado (valor/Acessos)
+   Tema claro (branco) com identidade laranja; moeda Acesso em âmbar
    ========================================================== */
 :root{
-  --bg:#0a0612; --bg2:#120b20; --card:#1a1230; --card2:#241a44; --card3:#2d2154;
-  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
-  --txt:#f5f0fd; --mut:#a99dc6; --mut2:#7d7197;
-  --pri:#8b5cf6; --pri2:#6d3df0; --pri3:#b79cff;
-  --gold:#f5c451; --gold2:#ffe08f; --gold3:#c8921a;
-  --ok:#34d399; --err:#fb7185; --warn:#fbbf24; --info:#60a5fa;
+  --bg:#ffffff; --bg2:#f6f6f8; --card:#ffffff; --card2:#f4f4f6; --card3:#ebebee;
+  --line:rgba(20,20,30,.09); --line2:rgba(20,20,30,.16);
+  --txt:#1b1b1f; --mut:#62626b; --mut2:#8a8a94; --txt2:#3a3a42;
+  --pri:#ff6b00; --pri2:#e85d00; --pri3:#d45500;
+  --gold:#d98200; --gold2:#b36200; --gold3:#a85d00;
+  --ok:#12945f; --err:#dc2646; --warn:#b97400; --info:#2563eb;
   --r:16px; --r2:22px; --nav-h:68px;
-  --shadow:0 10px 30px rgba(0,0,0,.45);
-  --glow:0 0 0 1px rgba(139,92,246,.35),0 8px 28px rgba(109,61,240,.25);
-  --glow-gold:0 0 0 1px rgba(245,196,81,.45),0 8px 28px rgba(245,196,81,.22);
-  color-scheme:dark;
+  --shadow:0 8px 24px rgba(20,20,40,.10);
+  --card-shadow:0 1px 2px rgba(20,20,40,.06),0 4px 14px rgba(20,20,40,.05);
+  --glow:0 0 0 1px rgba(255,107,0,.25),0 8px 24px rgba(255,107,0,.18);
+  --glow-gold:0 0 0 1px rgba(245,158,11,.4),0 8px 22px rgba(245,158,11,.18);
+  color-scheme:light;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 html,body{margin:0;padding:0}
 body{
-  background:radial-gradient(1100px 600px at 50% -10%,#2a1457 0%,rgba(10,6,18,0) 60%),var(--bg);
+  background:var(--bg2);
   background-attachment:fixed;
   color:var(--txt);
   font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -292,3 +293,87 @@ a.ad,a.sponsor{text-decoration:none}
 @keyframes cp-shine{from{background-position:150% 0}to{background-position:-100% 0}}
 @keyframes cp-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
 @keyframes cp-run{from{margin-left:0}to{margin-left:65%}}
+
+
+/* ==========================================================
+   TEMA BRANCO + LARANJA — ajustes finais (sobrepõem o bloco acima)
+   ========================================================== */
+body{background:var(--bg2)}
+a{color:var(--pri3)}
+.card,.ofc,.pc,.ad,.stat,.arow{box-shadow:var(--card-shadow)}
+.topbar{background:rgba(255,255,255,.94)!important;border-bottom:1px solid var(--line)}
+.pill-saldo{background:linear-gradient(135deg,#fff3dc,#ffe9c2);border:1px solid rgba(245,158,11,.5);color:#8a4b00}
+.coin,.coin-sm,[class*="coin"]{--coin-txt:#7a4300}
+.saldo-card{background:linear-gradient(145deg,#ff7a1a 0%,#ff6b00 55%,#f05a00 100%);border:0;box-shadow:0 10px 28px rgba(255,107,0,.32);color:#fff}
+.saldo-card::after{background:radial-gradient(circle,rgba(255,255,255,.28),transparent 65%)}
+.saldo-card .num{color:#fff;text-shadow:0 2px 14px rgba(120,40,0,.3)}
+.saldo-card .muted,.saldo-card .small,.saldo-card .tiny,.saldo-card label{color:rgba(255,255,255,.88)}
+.btn{background:linear-gradient(135deg,#ff7a1a,var(--pri) 60%,var(--pri2));color:#fff;box-shadow:0 4px 12px rgba(255,107,0,.28)}
+.btn.gold{background:linear-gradient(135deg,#ffd36b,#f5a623 60%,#e08a00);color:#4a2a00;box-shadow:0 4px 12px rgba(245,158,11,.28)}
+.btn.ghost,.btn.line,.btn.sec{box-shadow:none}
+.btn.danger{background:linear-gradient(135deg,#f43f5e,#be123c);color:#fff}
+.badge.gold{background:#fff3dc;color:#8a4b00;border-color:rgba(245,158,11,.5)}
+.badge.ok{background:#e6f7ef;color:#0b7a4b;border-color:rgba(18,148,95,.35)}
+.badge.err{background:#fde9ed;color:#b4163a;border-color:rgba(220,38,70,.35)}
+.badge.warn{background:#fff4dc;color:#8a5a00;border-color:rgba(185,116,0,.35)}
+.chip.on{background:linear-gradient(135deg,#ff7a1a,var(--pri2));color:#fff}
+.inp,select.inp,textarea.inp{background:#fff;color:var(--txt)}
+.inp:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(255,107,0,.2)}
+.ofc .im .badge{background:rgba(255,255,255,.92)}
+.ad{border:1px dashed rgba(255,107,0,.4)}
+.ad .lab{background:rgba(255,255,255,.92);color:var(--mut)}
+.ad.video .play span{background:rgba(0,0,0,.55)}
+.sponsor{background:linear-gradient(135deg,#fff6e6,#ffeedd);border:1px solid rgba(255,107,0,.4);box-shadow:var(--card-shadow)}
+.sponsor .scta{background:linear-gradient(135deg,#ff7a1a,var(--pri));color:#fff}
+.bnav{background:transparent}
+.bnav .in{background:rgba(255,255,255,.97);border:1px solid var(--line);box-shadow:0 8px 28px rgba(20,20,40,.16)}
+.bnav a.center .orb{background:linear-gradient(135deg,#ff8a2a,#ff6b00 60%,#e85d00);color:#fff;border:3px solid #fff;box-shadow:0 6px 18px rgba(255,107,0,.45)}
+.bnav a.center span.t{color:var(--pri2)}
+.bnav a.on svg{filter:none}
+.bnav a.on{color:var(--pri2)}
+.notice{background:#eaf2ff;border-color:rgba(37,99,235,.28);color:#1e3a8a}
+.notice.warn{background:#fff6e0;border-color:rgba(185,116,0,.35);color:#7a4d00}
+.notice.err{background:#fde9ed;border-color:rgba(220,38,70,.3);color:#8f1230}
+.notice.ok{background:#e6f7ef;border-color:rgba(18,148,95,.32);color:#0b5c3a}
+.prose p,.prose ul{color:var(--txt2)}
+.codebox{background:#fff7f0;border:1px dashed var(--pri)}
+.ov{background:rgba(20,20,30,.45)}
+.toast{background:#1b1b1f;border:1px solid #1b1b1f;color:#fff}
+.toast.ok{border-color:var(--ok)}.toast.err{border-color:var(--err);background:#4a1020}
+.toast.gold{border-color:#f5a623;background:#3b2a07;color:#ffe08f}
+.pr .off{background:#e6f7ef;color:#0b7a4b;border-color:rgba(18,148,95,.35)}
+/* cupom ao vivo: mantém aparência de "ingresso" escuro para destacar no balcão */
+.cupom{background:linear-gradient(160deg,#2b1304,#170a02);color:#fff;border-color:rgba(255,160,60,.7)}
+.cupom .muted,.cupom .small,.cupom .tiny,.cp-i{color:#f1d9c4}
+.cupom .cp-pct{background:rgba(52,211,153,.18);color:#6ee7b7}
+.cp-rel{background:rgba(0,0,0,.35)}
+.cp-av{background:rgba(255,160,60,.1);border-color:rgba(255,160,60,.35);color:#fff}
+/* admin */
+.side{background:#fff;border-right:1px solid var(--line)}
+.side nav a:hover{background:var(--bg2);color:var(--txt)}
+.side nav a.on{background:#fff0e5;color:var(--pri2);box-shadow:inset 0 0 0 1px rgba(255,107,0,.4)}
+.side nav a .cnt{background:var(--pri);color:#fff}
+.atop{background:rgba(255,255,255,.94)}
+.scrim{background:rgba(20,20,30,.4)}
+.prevframe{background:var(--bg2)}
+.saldo-card .lbl,.saldo-card .un{color:rgba(255,255,255,.92)}
+.btn.soft,.btn.wa{box-shadow:none}
+.btn.soft{background:var(--card2)}
+
+/* ---------- Notas fiscais, programas, leitor ---------- */
+.notas-cta{display:flex;align-items:center;gap:12px;margin-top:12px;color:var(--txt);text-decoration:none;border:1px solid rgba(255,107,0,.35);background:linear-gradient(135deg,#fff7ef,#fff)}
+.notas-cta .nc-ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--pri);color:#fff;flex:none}
+.notas-cta .nc-ic svg{width:24px;height:24px}
+.notas-cta .chev{transform:rotate(-90deg);width:20px;height:20px;color:var(--mut)}
+.pimg{width:64px;height:64px;border-radius:14px;overflow:hidden;background:#fff3e6;color:var(--pri);display:grid;place-items:center;flex:none}
+.pimg.sm{width:44px;height:44px;border-radius:12px}.pimg img{width:100%;height:100%;object-fit:cover}.pimg svg{width:28px;height:28px}
+.pbar{height:10px;border-radius:999px;background:#f1ece6;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff9a3d,#ff6b00);transition:width .4s}
+.prog.pronto{border-color:rgba(245,158,11,.7);box-shadow:var(--glow-gold)}
+.scanbox{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:1/1;max-height:60vh;margin:0 auto}
+.scanbox video{width:100%;height:100%;object-fit:cover}
+.scanframe{position:absolute;inset:14%;border:3px solid rgba(255,255,255,.9);border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
+.scanframe i{position:absolute;left:6%;right:6%;top:0;height:3px;background:var(--pri);box-shadow:0 0 10px var(--pri);animation:scanrun 2s ease-in-out infinite alternate}
+@keyframes scanrun{from{top:6%}to{top:92%}}
+.cp-notas{margin:6px 0 0;padding-left:18px;font-size:.82rem}
+details.cp-i summary{cursor:pointer}

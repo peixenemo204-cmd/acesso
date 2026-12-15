@@ -52,6 +52,7 @@
     const a2 = AL.ads.pick('A2', 2).map(a => `<section class="blk"><div class="adslot" data-pos="A2">${AL.adHtml(a)}</div></section>`);
     const html = `${AL.topbarHtml({ semSaldo: true })}
       ${saldoCard()}${statusDiario()}
+      ${P.notasAtalho('acessos')}
       ${AL.catInfo.origem === 'cache-antigo' ? `<div class="notice warn mt">${AL.ico('alert')}<span>Não foi possível atualizar o catálogo. Exibindo o último conteúdo salvo neste aparelho.</span></div>` : ''}
       ${sp ? `<section class="blk">${AL.sponsorHtml(sp)}</section>` : ''}
       ${a2[0] || ''}
@@ -66,6 +67,7 @@
     const c = AL.cfg();
     const html = `${AL.topbarHtml({ titulo: 'Carteira', sub: c.nomePlataforma, semSaldo: true })}
       ${saldoCard()}${statusDiario()}
+      ${P.notasAtalho('acessos')}
       <section class="blk card"><h3>O que são Acessos?</h3><div class="prose small" style="margin-top:8px">${AL.prose(c.textos.acessos)}</div>
         <div class="row wrap mt"><a class="btn" href="../loja/">${AL.ico('store')} Explorar a Loja</a><a class="btn gold" href="#/resgatar">${AL.ico('gift')} Resgatar</a></div></section>
       ${AL.slotBlock('A3')}
@@ -220,6 +222,6 @@
   P.iniciar({
     titulo: 'Acessos', ctx,
     aposCatalogo: () => { checarRecompensa(); },
-    rotas: { inicio, carteira, resgatar }
+    rotas: { inicio, carteira, resgatar, notas: P.notasView }
   });
 })();

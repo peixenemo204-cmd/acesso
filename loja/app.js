@@ -35,6 +35,7 @@
     const prods = AL.produtosPublicos().filter(AL.produtoDisponivel).slice(0, 6);
     const cats = AL.categoriasAtivas();
     const secoes = `
+      ${P.notasAtalho('loja')}
       ${cats.length ? `<div class="chips" aria-label="Categorias">${cats.map(c => `<a class="chip" href="#/catalogo?cat=${encodeURIComponent(c.id)}">${E(c.icone || '')} ${E(c.nome)}</a>`).join('')}</div>` : ''}
       ${sp ? `<section class="blk">${AL.sponsorHtml(sp)}</section>` : ''}
       ${dest.length ? `<section class="blk"><div class="blk-h"><h2>Destaques</h2><a href="#/ofertas">Ver ofertas</a></div><div class="carousel">${dest.map(v => `<div>${P.ofertaCard(v)}</div>`).join('')}</div></section>` : ''}

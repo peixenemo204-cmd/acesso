@@ -147,6 +147,7 @@
     const add = p => { if (p) s.add(p); };
     add(S.config.logo); S.categorias.forEach(c => add(c.imagem)); S.produtos.forEach(p => add(p.imagem));
     S.ofertas.forEach(o => add(o.imagem)); S.anuncios.forEach(a => add(a.imagem)); S.patrocinadores.forEach(p => add(p.imagem));
+    (S.comercios || []).forEach(c => { add(c.logo); if (c.programa) add(c.programa.imagem); });
     return Array.from(s);
   };
   async function blobMidia(p) {

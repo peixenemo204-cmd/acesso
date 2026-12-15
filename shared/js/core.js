@@ -60,6 +60,8 @@
     plus: '<path d="M12 5v14M5 12h14"/>',
     grip: '<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/>',
+    store2: '<path d="M4 9l1.5-5h13L20 9"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/>',
     lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     download: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
     upload: '<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',
@@ -115,21 +117,24 @@
     nomePlataforma: 'Acessos', cidade: 'Campos Belos, GO', logo: '', whatsapp: '',
     mensagemPadrao: 'Olá! Vim pela plataforma de Acessos.',
     recompensa: { ativa: true, quantidade: 1, msgRecebida: '+{qtd} {acessos} {recebidos}!', msgJaRecebida: 'Você já recebeu seu Acesso de hoje! Seu saldo está guardado. Volte amanhã para receber mais {qtd} {acessos}.' },
+    notas: { ativa: true, acessosPorNota: 1, limiteDia: 5, soMesAtual: true },
     textos: Object.assign({}, AL.TEXTOS_PADRAO),
     segredoCodigos: ''
   });
   AL.catalogoVazio = () => ({
-    versao: 0, atualizadoEm: null, config: AL.configPadrao(), categorias: [], produtos: [], ofertas: [], anuncios: [], patrocinadores: [],
+    versao: 0, atualizadoEm: null, config: AL.configPadrao(), categorias: [], produtos: [], ofertas: [], anuncios: [], patrocinadores: [], comercios: [],
     codigosValidacao: [], codigosDevolucaoCancelados: [], contadorProdutos: 0
   });
   AL.normalizarCatalogo = function (c) {
     const base = AL.catalogoVazio();
     c = c && typeof c === 'object' ? c : {};
     const out = Object.assign(base, c);
-    ['categorias', 'produtos', 'ofertas', 'anuncios', 'patrocinadores', 'codigosValidacao', 'codigosDevolucaoCancelados'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+    ['categorias', 'produtos', 'ofertas', 'anuncios', 'patrocinadores', 'comercios', 'codigosValidacao', 'codigosDevolucaoCancelados'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
     const d = AL.configPadrao(); const cf = Object.assign({}, d, c.config || {});
     cf.recompensa = Object.assign({}, d.recompensa, (c.config || {}).recompensa || {});
     cf.textos = Object.assign({}, d.textos, (c.config || {}).textos || {});
+    cf.notas = Object.assign({}, d.notas, (c.config || {}).notas || {});
+    out.comercios = out.comercios.filter(x => x && typeof x === 'object').map(x => Object.assign({}, x, { cnpj: String(x.cnpj || '').replace(/\D/g, '') }));
     out.config = cf;
     let mx = Number(out.contadorProdutos) || 0;
     out.produtos.forEach(p => { const n = parseInt(String(p.codigo || '').replace(/\D/g, ''), 10); if (n > mx) mx = n; });

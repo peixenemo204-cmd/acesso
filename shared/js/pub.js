@@ -151,6 +151,7 @@
     const html = `${AL.topbarHtml({ titulo: 'Mais', sub: c.nomePlataforma })}
       <div class="page-title"><h1>Mais</h1></div>
       <div class="menu-list">
+        ${ctx.app === 'acessos' ? it('#/notas', 'scan', 'Ler nota fiscal e programas') : it('../acessos/#/notas', 'scan', 'Ler nota fiscal e programas')}
         ${it('#/texto/comoFunciona', 'help', AL.TEXTOS_ROTULOS.comoFunciona)}
         ${it('#/texto/regras', 'book', AL.TEXTOS_ROTULOS.regras)}
         ${it('#/texto/politicaResgate', 'gift', AL.TEXTOS_ROTULOS.politicaResgate)}

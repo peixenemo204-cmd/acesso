@@ -1,6 +1,6 @@
 {
- "versao": 9,
- "atualizadoEm": "2026-12-16T17:09:52.125Z",
+ "versao": 10,
+ "atualizadoEm": "2026-12-16T22:38:43.992Z",
  "config": {
   "nomePlataforma": "Acessos",
   "cidade": "Campos Belos, GO",
@@ -29,6 +29,12 @@
    "ativo": true,
    "atrasoSeg": 2
   },
+  "stories": {
+   "ativo": true,
+   "nome": "Em alta",
+   "imagem": "",
+   "duracaoPadrao": 5
+  },
   "textos": {
    "comoFunciona": "Acessos são a moeda de recompensa da plataforma.\n\n- Abra o app todos os dias e receba Acessos automaticamente.\n- Acumule Acessos na sua Carteira.\n- Escolha um produto na Loja e copie o código dele.\n- Em Resgatar, informe o código, confira os dados e confirme.\n- Envie o pedido pelo WhatsApp para combinar a entrega ou a retirada.",
    "regras": "- A recompensa diária é recebida uma vez por dia.\n- Não há perda de saldo por ausência.\n- O resgate só é concluído depois da confirmação do atendimento pelo WhatsApp.\n- A disponibilidade dos produtos pode mudar sem aviso.\n- Ofertas comerciais são de responsabilidade de cada anunciante e não consomem Acessos.",
@@ -36,7 +42,20 @@
    "armazenamentoLocal": "Seu saldo fica guardado apenas neste aparelho e neste navegador. Ele pode ser perdido ao apagar os dados do navegador ou ao trocar de aparelho, e não é sincronizado entre dispositivos.",
    "politicaResgate": "- O saldo só é descontado depois que você confirma o resgate.\n- O pedido é confirmado manualmente pelo atendimento, via WhatsApp.\n- Se o pedido for recusado, você recebe um código de devolução pelo WhatsApp e pode resgatá-lo na Carteira para recuperar seus Acessos.\n- A entrega ou a retirada é combinada pelo WhatsApp.",
    "contato": "Dúvidas? Fale com a gente pelo WhatsApp.",
-   "sobre": "Plataforma de recompensas e descoberta de produtos e ofertas locais."
+   "sobre": "Plataforma de recompensas e descoberta de produtos e ofertas locais.",
+   "notasTitulo": "Notas fiscais",
+   "notasSub": "Leia o QR code da nota de uma compra em um comércio parceiro.",
+   "notasRegras": "Cada nota vale uma única vez neste aparelho{mes}{limite}. Não é preciso informar nenhum dado pessoal.",
+   "notasAviso": "O QR code da nota não informa o valor da compra, por isso cada nota vale um número fixo de Acessos. A nota não é conferida na Receita: as regras e o controle de repetição valem só neste aparelho. Seus dados ficam guardados apenas neste navegador.",
+   "notasDesativada": "A leitura de notas fiscais está desativada no momento.",
+   "notasMsgOk": "Nota de {comercio} validada!",
+   "notasMsgSemChave": "Não encontrei a chave de acesso de uma nota fiscal neste QR code. Se o QR for de outro tipo, digite os 44 números da chave que aparecem na nota.",
+   "notasMsgChaveInvalida": "A chave de acesso é inválida. Confira os 44 números e tente de novo.",
+   "notasMsgModelo": "Este documento não é uma nota fiscal de venda (NF-e ou NFC-e).",
+   "notasMsgNaoParceiro": "Esta nota é de um comércio que ainda não é parceiro da plataforma. Só notas de comércios parceiros valem.",
+   "notasMsgMes": "Só valem notas emitidas no mês atual.",
+   "notasMsgRepetida": "Esta nota já foi lida neste aparelho.",
+   "notasMsgLimite": "Limite de {limite} {notas} por dia atingido. Volte amanhã."
   },
   "segredoCodigos": "TZDD346A7KYPHMYZQEK5W7MR"
  },
@@ -394,6 +413,50 @@
    "inicio": "",
    "fim": "",
    "prioridade": 1,
+   "status": "ativo"
+  }
+ ],
+ "stories": [
+  {
+   "id": "st_mxqpnsrv8tfn1",
+   "titulo": "",
+   "texto": "",
+   "imagem": "media/story-mxqpm3wpnbk.jpg",
+   "fundo": "laranja",
+   "destino": {
+    "tipo": "nenhum"
+   },
+   "duracao": 0,
+   "inicio": "",
+   "fim": "",
+   "status": "ativo"
+  },
+  {
+   "id": "st_mxqpof4br5zc7",
+   "titulo": "",
+   "texto": "",
+   "imagem": "media/story-mxqpo2zp5g7.jpg",
+   "fundo": "laranja",
+   "destino": {
+    "tipo": "nenhum"
+   },
+   "duracao": 0,
+   "inicio": "",
+   "fim": "",
+   "status": "ativo"
+  },
+  {
+   "id": "st_mxqpp3fha8ko4",
+   "titulo": "",
+   "texto": "",
+   "imagem": "media/story-mxqpoufurq4.jpg",
+   "fundo": "laranja",
+   "destino": {
+    "tipo": "nenhum"
+   },
+   "duracao": 0,
+   "inicio": "",
+   "fim": "",
    "status": "ativo"
   }
  ],

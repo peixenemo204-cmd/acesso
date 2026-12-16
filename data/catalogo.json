@@ -1,6 +1,6 @@
 {
- "versao": 7,
- "atualizadoEm": "2026-12-15T19:11:43.454Z",
+ "versao": 8,
+ "atualizadoEm": "2026-12-16T16:15:55.320Z",
  "config": {
   "nomePlataforma": "Acessos",
   "cidade": "Campos Belos, GO",
@@ -18,6 +18,16 @@
    "acessosPorNota": 1,
    "limiteDia": 5,
    "soMesAtual": true
+  },
+  "pwa": {
+   "ativo": true,
+   "texto": "Instalar app",
+   "diasSemMostrar": 0,
+   "arquivos": true
+  },
+  "popups": {
+   "ativo": true,
+   "atrasoSeg": 2
   },
   "textos": {
    "comoFunciona": "Acessos são a moeda de recompensa da plataforma.\n\n- Abra o app todos os dias e receba Acessos automaticamente.\n- Acumule Acessos na sua Carteira.\n- Escolha um produto na Loja e copie o código dele.\n- Em Resgatar, informe o código, confira os dados e confirme.\n- Envie o pedido pelo WhatsApp para combinar a entrega ou a retirada.",
@@ -349,7 +359,192 @@
    }
   }
  ],
- "codigosValidacao": [],
+ "popups": [
+  {
+   "id": "pop_mxqc0ku1vrnll",
+   "titulo": "Seja Bem Vindo!",
+   "texto": "",
+   "imagem": "media/pop-mxqbx5e343b.jpg",
+   "selo": "aviso",
+   "destino": {
+    "tipo": "nenhum"
+   },
+   "apps": [
+    "loja"
+   ],
+   "freq": "sempre",
+   "inicio": "",
+   "fim": "",
+   "prioridade": 1,
+   "status": "ativo"
+  }
+ ],
+ "codigosValidacao": [
+  {
+   "codigo": "DKNW-Z3WT",
+   "ativo": true
+  },
+  {
+   "codigo": "3AYN-TNQV",
+   "ativo": true
+  },
+  {
+   "codigo": "K94A-HJAM",
+   "ativo": true
+  },
+  {
+   "codigo": "X8TE-GQWV",
+   "ativo": true
+  },
+  {
+   "codigo": "XR6G-RSPN",
+   "ativo": true
+  },
+  {
+   "codigo": "D6DH-C6CP",
+   "ativo": true
+  },
+  {
+   "codigo": "P7YH-TT3P",
+   "ativo": true
+  },
+  {
+   "codigo": "S9MM-VDN7",
+   "ativo": true
+  },
+  {
+   "codigo": "MZE5-3UEB",
+   "ativo": true
+  },
+  {
+   "codigo": "FWC2-MF8Y",
+   "ativo": true
+  },
+  {
+   "codigo": "MST4-C86T",
+   "ativo": true
+  },
+  {
+   "codigo": "GJMT-BMXX",
+   "ativo": true
+  },
+  {
+   "codigo": "XE6W-6YP4",
+   "ativo": true
+  },
+  {
+   "codigo": "ZA56-9B29",
+   "ativo": true
+  },
+  {
+   "codigo": "Y9W6-VJFK",
+   "ativo": true
+  },
+  {
+   "codigo": "TQJ8-XHB5",
+   "ativo": true
+  },
+  {
+   "codigo": "8K83-ZW4H",
+   "ativo": true
+  },
+  {
+   "codigo": "RSM3-349E",
+   "ativo": true
+  },
+  {
+   "codigo": "4VRM-J7DX",
+   "ativo": true
+  },
+  {
+   "codigo": "DDP4-9GDZ",
+   "ativo": true
+  },
+  {
+   "codigo": "BYKW-TSJH",
+   "ativo": true
+  },
+  {
+   "codigo": "PBJZ-P8PC",
+   "ativo": true
+  },
+  {
+   "codigo": "AKA2-Q89G",
+   "ativo": true
+  },
+  {
+   "codigo": "CZT8-MG3S",
+   "ativo": true
+  },
+  {
+   "codigo": "FR5S-9JD5",
+   "ativo": true
+  },
+  {
+   "codigo": "4AHF-Y96V",
+   "ativo": true
+  },
+  {
+   "codigo": "RUEJ-X5WV",
+   "ativo": true
+  },
+  {
+   "codigo": "6X78-V26T",
+   "ativo": true
+  },
+  {
+   "codigo": "M54F-9HHJ",
+   "ativo": true
+  },
+  {
+   "codigo": "VBEV-C5MD",
+   "ativo": true
+  },
+  {
+   "codigo": "WZY9-P2SV",
+   "ativo": true
+  },
+  {
+   "codigo": "M9QM-SCVX",
+   "ativo": true
+  },
+  {
+   "codigo": "QHS3-F7NY",
+   "ativo": true
+  },
+  {
+   "codigo": "8FAG-RNCG",
+   "ativo": true
+  },
+  {
+   "codigo": "7N76-2CVG",
+   "ativo": true
+  },
+  {
+   "codigo": "USRY-52T6",
+   "ativo": true
+  },
+  {
+   "codigo": "EVYX-5P5R",
+   "ativo": true
+  },
+  {
+   "codigo": "TCAP-WQYD",
+   "ativo": true
+  },
+  {
+   "codigo": "ZFXK-2586",
+   "ativo": true
+  },
+  {
+   "codigo": "BXG6-TV9U",
+   "ativo": true
+  },
+  {
+   "codigo": "XB2S-AKBS",
+   "ativo": true
+  }
+ ],
  "codigosDevolucaoCancelados": [],
  "contadorProdutos": 5
 }

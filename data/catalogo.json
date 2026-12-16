@@ -1,6 +1,6 @@
 {
- "versao": 8,
- "atualizadoEm": "2026-12-16T16:15:55.320Z",
+ "versao": 9,
+ "atualizadoEm": "2026-12-16T17:09:52.125Z",
  "config": {
   "nomePlataforma": "Acessos",
   "cidade": "Campos Belos, GO",
@@ -371,6 +371,24 @@
    },
    "apps": [
     "loja"
+   ],
+   "freq": "sempre",
+   "inicio": "",
+   "fim": "",
+   "prioridade": 1,
+   "status": "ativo"
+  },
+  {
+   "id": "pop_mxqdy01gaa7ns",
+   "titulo": "Seu cliente está aqui. E o seu comércio?",
+   "texto": "Traga seu comércio para nosso App!",
+   "imagem": "media/pop-mxqdwfu5kbm.jpg",
+   "selo": "aviso",
+   "destino": {
+    "tipo": "nenhum"
+   },
+   "apps": [
+    "acessos"
    ],
    "freq": "sempre",
    "inicio": "",

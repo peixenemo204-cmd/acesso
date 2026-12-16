@@ -147,6 +147,7 @@
     const add = p => { if (p) s.add(p); };
     add(S.config.logo); S.categorias.forEach(c => add(c.imagem)); S.produtos.forEach(p => add(p.imagem));
     S.ofertas.forEach(o => add(o.imagem)); S.anuncios.forEach(a => add(a.imagem)); S.patrocinadores.forEach(p => add(p.imagem));
+    (S.popups || []).forEach(x => add(x.imagem));
     (S.comercios || []).forEach(c => { add(c.logo); if (c.programa) add(c.programa.imagem); });
     return Array.from(s);
   };
@@ -168,8 +169,9 @@
     try {
       const refs = ADM.midiasReferenciadas(); const arquivos = [];
       for (const p of refs) { const b = await blobMidia(p); if (b) arquivos.push({ nome: 'data/' + p, dados: b }); }
+      const extra = await ADM.arquivosApp(blobMidia); for (const x of extra) arquivos.push(x);
       S.versao = (vAnterior || 0) + 1; S.atualizadoEm = new Date().toISOString();
-      const publicar = Object.assign({}, S);
+      const publicar = Object.assign({}, S, { config: Object.assign({}, S.config, { pwa: Object.assign({}, S.config.pwa, { arquivos: true }) }) });
       const json = JSON.stringify(publicar, null, 1);
       arquivos.unshift({ nome: 'LEIA-ME.txt', dados: LEIA_ME(S.versao) });
       arquivos.unshift({ nome: 'data/versao.json', dados: JSON.stringify({ versao: S.versao, atualizadoEm: S.atualizadoEm }) });
@@ -181,7 +183,7 @@
       setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
       ADM.meta.hashExportado = ADM.hashAtual(); ADM.meta.segredoExportado = S.config.segredoCodigos; ADM.meta.ultimaExportacao = S.atualizadoEm; ADM.meta.ultimaVersao = S.versao; ADM.meta.ultimoArquivo = nome;
       ADM.salvar();
-      return { ok: true, nome, versao: S.versao, qtdMidias: arquivos.length - 3, tamanho: blob.size };
+      return { ok: true, nome, versao: S.versao, qtdMidias: arquivos.length - 3 - 5, tamanho: blob.size };
     } catch (e) {
       S.versao = vAnterior; S.atualizadoEm = atAnterior; ADM.salvar();
       return { ok: false, erro: e.message || String(e) };

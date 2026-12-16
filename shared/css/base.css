@@ -377,3 +377,28 @@ a{color:var(--pri3)}
 @keyframes scanrun{from{top:6%}to{top:92%}}
 .cp-notas{margin:6px 0 0;padding-left:18px;font-size:.82rem}
 details.cp-i summary{cursor:pointer}
+
+/* ---------- Instalar app e aviso em tela ---------- */
+.pwa-fab{position:fixed;right:14px;bottom:calc(var(--nav-h) + 30px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:6px;animation:pwaIn .4s ease both}
+.pwa-btn{display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 16px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,#ff7a1a,#ff6b00 60%,#e85d00);box-shadow:0 8px 22px rgba(255,107,0,.4);cursor:pointer}
+.pwa-btn svg{width:18px;height:18px}
+.pwa-x{width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);background:#fff;color:var(--mut);font-size:18px;line-height:1;cursor:pointer;box-shadow:var(--card-shadow)}
+.pwa-steps{padding-left:20px;line-height:1.6}
+@keyframes pwaIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pop-ov{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,20,30,.55);opacity:0;transition:opacity .2s}
+.pop-ov.on{opacity:1}
+.pop{position:relative;width:100%;max-width:380px;max-height:86vh;overflow:auto;background:#fff;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.35);transform:scale(.94);transition:transform .2s}
+.pop-ov.on .pop{transform:none}
+.pop-img{display:block;width:100%;max-height:46vh;object-fit:cover;background:#f3f3f5}
+.pop-body{padding:18px 18px 16px}
+.pop-body h2{margin:0 0 6px;font-size:1.25rem;line-height:1.25}
+.pop-body p{margin:0 0 14px;color:var(--txt2);white-space:pre-line}
+.pop-x{position:absolute;top:10px;right:10px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:#222;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.pop-selo{position:absolute;top:12px;left:12px;z-index:2;background:rgba(255,255,255,.95);color:#555;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 9px;border-radius:999px;box-shadow:0 1px 6px rgba(0,0,0,.2)}
+.pop-fechar{display:block;width:100%;margin-top:8px;padding:10px;border:0;background:none;color:var(--mut);font:inherit;cursor:pointer}
+body.pop-lock{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.pop-ov,.pop,.pwa-fab{transition:none;animation:none}}
+
+.pop-selo.in{position:static;display:inline-block;margin:0 0 8px;box-shadow:none;background:#f1f1f4}
+.pop-body{padding-right:56px}.pop-body:has(.pop-cta),.pop-body{padding-right:18px}
+.pop:not(:has(.pop-img)) .pop-body{padding-top:52px}

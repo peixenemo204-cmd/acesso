@@ -28,7 +28,7 @@
   };
 
   /* ---------- estrutura ---------- */
-  const NAV = [['dashboard', 'Dashboard', 'dash'], ['produtos', 'Produtos', 'pkg'], ['categorias', 'Categorias', 'tag'], ['publicidade', 'Publicidade', 'megaphone'], ['ofertas', 'Ofertas', 'gift'], ['comercios', 'Comércios e notas', 'store2'], ['resgates', 'Resgates', 'wallet'], ['config', 'Configurações', 'cog'], ['publicar', 'Exportar / Backup', 'upload']];
+  const NAV = [['dashboard', 'Dashboard', 'dash'], ['produtos', 'Produtos', 'pkg'], ['categorias', 'Categorias', 'tag'], ['publicidade', 'Publicidade', 'megaphone'], ['ofertas', 'Ofertas', 'gift'], ['comercios', 'Comércios e notas', 'store2'], ['avisos', 'Avisos em tela', 'bell'], ['resgates', 'Resgates', 'wallet'], ['config', 'Configurações', 'cog'], ['publicar', 'Exportar / Backup', 'upload']];
   ADM.abrir = function () {
     root().innerHTML = `<div class="adm"><div class="scrim hidden" id="scrim"></div>
       <aside class="side" id="side"><div class="brand"><div class="logo-dot">A</div><div><b>Admin</b><div class="tiny muted">${E(AL.cfg().nomePlataforma)}</div></div></div>

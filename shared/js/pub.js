@@ -208,6 +208,7 @@
     }
     window.addEventListener('hashchange', render);
     window.addEventListener('al:user', AL.refreshSaldo);
+    if (r.ok) { try { if (AL.pwa) AL.pwa.iniciar(cfg.ctx.app); if (AL.popups) AL.popups.iniciar(cfg.ctx.app); } catch (e) { console.error(e); } }
     /* tocar no item da barra que já está aberto recarrega a tela (ex.: sair do "Pedido criado" para um novo resgate) */
     root.addEventListener('click', e => { const a = e.target.closest('.bnav a'); if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); render(); } });
     render();

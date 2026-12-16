@@ -58,18 +58,18 @@
       const cfg = this.cfg();
       if (!cfg.ativa) return { ok: false, erro: 'A leitura de notas fiscais está desativada no momento.' };
       const chave = AL.nf.extrair(texto);
-      if (!chave) return { ok: false, erro: 'Não encontrei a chave de acesso de uma nota fiscal neste QR code. Se o QR for de outro tipo, digite os 44 números da chave que aparecem na nota.' };
-      if (!AL.nf.dvOk(chave) || UFS.indexOf(Number(chave.slice(0, 2))) < 0) return { ok: false, erro: 'A chave de acesso é inválida. Confira os 44 números e tente de novo.' };
+      if (!chave) return { ok: false, erro: AL.texto('notasMsgSemChave') };
+      if (!AL.nf.dvOk(chave) || UFS.indexOf(Number(chave.slice(0, 2))) < 0) return { ok: false, erro: AL.texto('notasMsgChaveInvalida') };
       const info = AL.nf.parse(chave);
-      if (info.modelo !== '55' && info.modelo !== '65') return { ok: false, erro: 'Este documento não é uma nota fiscal de venda (NF-e ou NFC-e).' };
+      if (info.modelo !== '55' && info.modelo !== '65') return { ok: false, erro: AL.texto('notasMsgModelo') };
       const c = this.comercioPorCnpj(info.cnpj);
-      if (!c) return { ok: false, erro: 'Esta nota é de um comércio que ainda não é parceiro da plataforma. Só notas de comércios parceiros valem.' };
-      if (cfg.soMesAtual && info.aamm !== AL.nf.mesAtualAamm()) return { ok: false, erro: 'Só valem notas emitidas no mês atual.' };
+      if (!c) return { ok: false, erro: AL.texto('notasMsgNaoParceiro') };
+      if (cfg.soMesAtual && info.aamm !== AL.nf.mesAtualAamm()) return { ok: false, erro: AL.texto('notasMsgMes') };
       const d = this.get();
-      if (d.usadas[chave]) return { ok: false, erro: 'Esta nota já foi lida neste aparelho.' };
+      if (d.usadas[chave]) return { ok: false, erro: AL.texto('notasMsgRepetida') };
       const h = AL.hoje(); if (d.dia.d !== h) d.dia = { d: h, n: 0 };
       const lim = Math.floor(Number(cfg.limiteDia) || 0);
-      if (lim > 0 && d.dia.n >= lim) return { ok: false, erro: `Limite de ${lim} ${lim === 1 ? 'nota' : 'notas'} por dia atingido. Volte amanhã.` };
+      if (lim > 0 && d.dia.n >= lim) return { ok: false, erro: AL.tpl(AL.texto('notasMsgLimite'), { limite: lim, notas: lim === 1 ? 'nota' : 'notas' }) };
       const ac = this.acessosDe(c), u = AL.user.get(), de = u.saldo;
       u.saldo += ac; AL.user.save(u);
       d.usadas[chave] = { em: new Date().toISOString(), c: c.id, a: ac };
@@ -195,17 +195,17 @@
 
   P.notasView = function (rt) {
     const g = AL.notas.cfg();
-    const html = `${AL.topbarHtml({ titulo: 'Notas fiscais', sub: 'Ganhe Acessos e prêmios' })}
-      <div class="page-title"><h1>Notas fiscais</h1><p>Leia o QR code da nota de uma compra em um comércio parceiro.</p></div>
+    const html = `${AL.topbarHtml({ titulo: AL.texto('notasTitulo'), sub: 'Ganhe Acessos e prêmios' })}
+      <div class="page-title"><h1>${E(AL.texto('notasTitulo'))}</h1><p>${E(AL.texto('notasSub'))}</p></div>
       ${g.ativa ? `<section class="card glow" id="nf-box">
         <div class="row wrap"><button class="btn grow" id="nf-cam">${AL.ico('scan')} Ler QR code</button><label class="btn soft grow" for="nf-foto">${AL.ico('image')} Foto do QR</label><input type="file" accept="image/*" id="nf-foto" class="sr"></div>
         <label class="f" for="nf-chave">Ou digite a chave de acesso (44 números)</label>
         <div class="row"><input class="inp grow" id="nf-chave" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 …" aria-describedby="nf-regras"><button class="btn" id="nf-ok">Validar</button></div>
         <div id="nf-res" class="mt" aria-live="polite"></div>
-        <div class="small muted mt" id="nf-regras">Cada nota vale uma única vez neste aparelho${g.soMesAtual ? ', precisa ser do mês atual' : ''}${Number(g.limiteDia) > 0 ? ` e há limite de ${Number(g.limiteDia)} por dia` : ''}. Não é preciso informar nenhum dado pessoal.</div></section>`
-      : `<div class="notice warn">${AL.ico('alert')}<span>A leitura de notas fiscais está desativada no momento.</span></div>`}
+        <div class="small muted mt" id="nf-regras">${E(AL.tpl(AL.texto('notasRegras'), { mes: g.soMesAtual ? ', precisa ser do mês atual' : '', limite: Number(g.limiteDia) > 0 ? ` e há limite de ${Number(g.limiteDia)} por dia` : '' }))}</div></section>`
+      : `<div class="notice warn">${AL.ico('alert')}<span>${E(AL.texto('notasDesativada'))}</span></div>`}
       <div id="nf-dyn"></div>
-      <div class="notice mt2">${AL.ico('info')}<span>O QR code da nota não informa o valor da compra, por isso cada nota vale um número fixo de Acessos. A nota não é conferida na Receita: as regras e o controle de repetição valem só neste aparelho. Seus dados ficam guardados apenas neste navegador.</span></div>`;
+      <div class="notice mt2">${AL.ico('info')}<span>${E(AL.texto('notasAviso'))}</span></div>`;
     return {
       html, nav: 'inicio',
       after(root) {
@@ -222,7 +222,7 @@
         const mostrar = r => {
           if (!r.ok) { res.innerHTML = `<div class="notice err" role="alert">${AL.ico('alert')}<span>${E(r.erro)}</span></div>`; AL.toast(r.erro, 'err', 4500); return; }
           const pg = r.programa;
-          res.innerHTML = `<div class="notice ok">${AL.ico('check')}<span>Nota de <b>${E(r.comercio.nome)}</b> validada! ${r.acessos > 0 ? `+${AL.int(r.acessos)} ${AL.plural(r.acessos, 'Acesso', 'Acessos')}. Seu saldo agora é de ${AL.acessosTxt(r.para)}.` : ''}${pg ? ` Cartão “${E(pg.produto)}”: ${Math.min(pg.n, pg.necessarias)}/${pg.necessarias}.` : ''}</span></div>
+          res.innerHTML = `<div class="notice ok">${AL.ico('check')}<span>${E(AL.tpl(AL.texto('notasMsgOk'), { comercio: r.comercio.nome }))} ${r.acessos > 0 ? `+${AL.int(r.acessos)} ${AL.plural(r.acessos, 'Acesso', 'Acessos')}. Seu saldo agora é de ${AL.acessosTxt(r.para)}.` : ''}${pg ? ` Cartão “${E(pg.produto)}”: ${Math.min(pg.n, pg.necessarias)}/${pg.necessarias}.` : ''}</span></div>
             <button class="btn soft block mt" id="nf-outra">${AL.ico('scan')} Ler outra nota</button>`;
           const o = res.querySelector('#nf-outra'); if (o) o.onclick = () => abrirCamera(processar);
           if (r.acessos > 0) {

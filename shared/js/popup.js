@@ -55,7 +55,7 @@
       try { if (sessionStorage.getItem(SESSAO + '.' + app)) return; } catch (e) { /* ignore */ }
       let tent = 0;
       const tentar = () => {
-        if (document.querySelector('.ov, .sheet, #pop-ov')) { if (++tent < 4) setTimeout(tentar, 1500); return; }
+        if (document.querySelector('.ov, .sheet, #pop-ov, #st-ov')) { if (++tent < 4) setTimeout(tentar, 1500); return; }
         const p = this.escolher(app); if (!p) return;
         try { sessionStorage.setItem(SESSAO + '.' + app, '1'); } catch (e) { /* ignore */ }
         this.mostrar(p);

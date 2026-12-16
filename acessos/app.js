@@ -51,6 +51,7 @@
     /* sorteia até 2 anúncios distintos de uma só vez (conta a frequência uma vez cada) */
     const a2 = AL.ads.pick('A2', 2).map(a => `<section class="blk"><div class="adslot" data-pos="A2">${AL.adHtml(a)}</div></section>`);
     const html = `${AL.topbarHtml({ semSaldo: true })}
+      ${AL.stories ? AL.stories.bar() : ''}
       ${saldoCard()}${statusDiario()}
       ${P.notasAtalho('acessos')}
       ${AL.catInfo.origem === 'cache-antigo' ? `<div class="notice warn mt">${AL.ico('alert')}<span>Não foi possível atualizar o catálogo. Exibindo o último conteúdo salvo neste aparelho.</span></div>` : ''}

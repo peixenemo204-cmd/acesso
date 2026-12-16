@@ -148,6 +148,7 @@
     add(S.config.logo); S.categorias.forEach(c => add(c.imagem)); S.produtos.forEach(p => add(p.imagem));
     S.ofertas.forEach(o => add(o.imagem)); S.anuncios.forEach(a => add(a.imagem)); S.patrocinadores.forEach(p => add(p.imagem));
     (S.popups || []).forEach(x => add(x.imagem));
+    (S.stories || []).forEach(x => add(x.imagem)); add((S.config.stories || {}).imagem);
     (S.comercios || []).forEach(c => { add(c.logo); if (c.programa) add(c.programa.imagem); });
     return Array.from(s);
   };

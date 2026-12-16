@@ -402,3 +402,35 @@ body.pop-lock{overflow:hidden}
 .pop-selo.in{position:static;display:inline-block;margin:0 0 8px;box-shadow:none;background:#f1f1f4}
 .pop-body{padding-right:56px}.pop-body:has(.pop-cta),.pop-body{padding-right:18px}
 .pop:not(:has(.pop-img)) .pop-body{padding-top:52px}
+
+/* ---------- Stories "Em alta" ---------- */
+.stories-bar{display:flex;gap:14px;padding:12px 2px 2px;overflow-x:auto}
+.st-bub{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;color:var(--txt);cursor:pointer;min-width:72px}
+.st-ring{width:68px;height:68px;border-radius:50%;padding:3px;display:grid;place-items:center}
+.st-ring.new{background:conic-gradient(#ff9a3d,#ff6b00,#ffc446,#ff9a3d)}
+.st-ring.seen{background:#d6d6dc}
+.st-img{width:100%;height:100%;border-radius:50%;border:3px solid #fff;background:#fff3e6;color:var(--pri);display:grid;place-items:center;overflow:hidden}
+.st-img img{width:100%;height:100%;object-fit:cover}.st-img svg{width:28px;height:28px}
+.st-nome{font-size:.78rem;font-weight:600;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-ov{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;background:rgba(10,10,16,.88);opacity:0;transition:opacity .2s;touch-action:none}
+.st-ov.on{opacity:1}
+.st{position:relative;width:100%;height:100%;max-width:440px;max-height:100dvh;overflow:hidden;background:#111;color:#fff;user-select:none;-webkit-user-select:none}
+@media (min-width:520px){.st{height:min(92vh,800px);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.5)}}
+.st-bg{position:absolute;inset:0}
+.st-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.7) 100%);pointer-events:none}
+.st-bars{position:absolute;top:10px;left:10px;right:10px;z-index:4;display:flex;gap:4px}
+.st-bars span{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}
+.st-bars i{display:block;height:100%;width:0;background:#fff}
+.st-top{position:absolute;top:22px;left:12px;right:8px;z-index:4;display:flex;align-items:center;gap:8px}
+.st-av{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--pri);display:grid;place-items:center;overflow:hidden}.st-av img{width:100%;height:100%;object-fit:cover}.st-av svg{width:18px;height:18px}
+.st-top b{text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.st-x{width:40px;height:40px;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;font-size:28px;line-height:1;cursor:pointer}
+.st-zone{position:absolute;top:70px;bottom:0;z-index:2}
+.st-prev{left:0;width:35%}.st-next{right:0;width:65%}
+.st-body{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:22px 20px 28px;pointer-events:none}
+.st-body h2{margin:0 0 8px;font-size:1.6rem;line-height:1.2;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.st-body p{margin:0 0 16px;font-size:1.02rem;line-height:1.45;white-space:pre-line;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.st-body .st-cta{pointer-events:auto;display:block;text-align:center}
+.st-bg.plain+.st-shade{background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,0) 30%,rgba(0,0,0,.25))}
+.st-ov.hold .st-body,.st-ov.hold .st-top,.st-ov.hold .st-bars{opacity:.0;transition:opacity .15s}
+.st-body .st-cta{background:#fff;color:#c24d00;box-shadow:0 6px 18px rgba(0,0,0,.25)}

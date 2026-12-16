@@ -108,8 +108,29 @@
     armazenamentoLocal: 'Seu saldo fica guardado apenas neste aparelho e neste navegador. Ele pode ser perdido ao apagar os dados do navegador ou ao trocar de aparelho, e não é sincronizado entre dispositivos.',
     politicaResgate: '- O saldo só é descontado depois que você confirma o resgate.\n- O pedido é confirmado manualmente pelo atendimento, via WhatsApp.\n- Se o pedido for recusado, você recebe um código de devolução pelo WhatsApp e pode resgatá-lo na Carteira para recuperar seus Acessos.\n- A entrega ou a retirada é combinada pelo WhatsApp.',
     contato: 'Dúvidas? Fale com a gente pelo WhatsApp.',
-    sobre: 'Plataforma de recompensas e descoberta de produtos e ofertas locais.'
+    sobre: 'Plataforma de recompensas e descoberta de produtos e ofertas locais.',
+    notasTitulo: 'Notas fiscais',
+    notasSub: 'Leia o QR code da nota de uma compra em um comércio parceiro.',
+    notasRegras: 'Cada nota vale uma única vez neste aparelho{mes}{limite}. Não é preciso informar nenhum dado pessoal.',
+    notasAviso: 'O QR code da nota não informa o valor da compra, por isso cada nota vale um número fixo de Acessos. A nota não é conferida na Receita: as regras e o controle de repetição valem só neste aparelho. Seus dados ficam guardados apenas neste navegador.',
+    notasDesativada: 'A leitura de notas fiscais está desativada no momento.',
+    notasMsgOk: 'Nota de {comercio} validada!',
+    notasMsgSemChave: 'Não encontrei a chave de acesso de uma nota fiscal neste QR code. Se o QR for de outro tipo, digite os 44 números da chave que aparecem na nota.',
+    notasMsgChaveInvalida: 'A chave de acesso é inválida. Confira os 44 números e tente de novo.',
+    notasMsgModelo: 'Este documento não é uma nota fiscal de venda (NF-e ou NFC-e).',
+    notasMsgNaoParceiro: 'Esta nota é de um comércio que ainda não é parceiro da plataforma. Só notas de comércios parceiros valem.',
+    notasMsgMes: 'Só valem notas emitidas no mês atual.',
+    notasMsgRepetida: 'Esta nota já foi lida neste aparelho.',
+    notasMsgLimite: 'Limite de {limite} {notas} por dia atingido. Volte amanhã.'
   };
+  AL.TEXTOS_NOTAS_ROTULOS = {
+    notasTitulo: 'Título da tela', notasSub: 'Frase abaixo do título', notasRegras: 'Regras (use {mes} e {limite} para completar automaticamente)',
+    notasAviso: 'Aviso no fim da tela', notasDesativada: 'Aviso quando a leitura está desativada', notasMsgOk: 'Mensagem de nota validada (use {comercio})',
+    notasMsgSemChave: 'Erro: QR sem chave de nota', notasMsgChaveInvalida: 'Erro: chave inválida', notasMsgModelo: 'Erro: documento que não é nota de venda',
+    notasMsgNaoParceiro: 'Erro: comércio não parceiro', notasMsgMes: 'Erro: nota de outro mês', notasMsgRepetida: 'Erro: nota repetida', notasMsgLimite: 'Erro: limite diário (use {limite} e {notas})'
+  };
+  AL.tpl = (t, m) => String(t == null ? '' : t).replace(/\{(\w+)\}/g, (x, k) => (k in m ? m[k] : x));
+  AL.texto = k => { const t = (AL.cfg().textos || {})[k]; return (t == null || String(t).trim() === '') ? (AL.TEXTOS_PADRAO[k] || '') : t; };
   AL.TEXTOS_ROTULOS = {
     comoFunciona: 'Como funciona', regras: 'Regras e condições', acessos: 'O que são Acessos',
     armazenamentoLocal: 'Aviso sobre armazenamento local', politicaResgate: 'Política de resgate', contato: 'Contato', sobre: 'Sobre'
@@ -121,18 +142,19 @@
     notas: { ativa: true, acessosPorNota: 1, limiteDia: 5, soMesAtual: true },
     pwa: { ativo: true, texto: 'Instalar app', diasSemMostrar: 7, arquivos: false },
     popups: { ativo: true, atrasoSeg: 2 },
+    stories: { ativo: true, nome: 'Em alta', imagem: '', duracaoPadrao: 5 },
     textos: Object.assign({}, AL.TEXTOS_PADRAO),
     segredoCodigos: ''
   });
   AL.catalogoVazio = () => ({
-    versao: 0, atualizadoEm: null, config: AL.configPadrao(), categorias: [], produtos: [], ofertas: [], anuncios: [], patrocinadores: [], comercios: [], popups: [],
+    versao: 0, atualizadoEm: null, config: AL.configPadrao(), categorias: [], produtos: [], ofertas: [], anuncios: [], patrocinadores: [], comercios: [], popups: [], stories: [],
     codigosValidacao: [], codigosDevolucaoCancelados: [], contadorProdutos: 0
   });
   AL.normalizarCatalogo = function (c) {
     const base = AL.catalogoVazio();
     c = c && typeof c === 'object' ? c : {};
     const out = Object.assign(base, c);
-    ['categorias', 'produtos', 'ofertas', 'anuncios', 'patrocinadores', 'comercios', 'popups', 'codigosValidacao', 'codigosDevolucaoCancelados'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+    ['categorias', 'produtos', 'ofertas', 'anuncios', 'patrocinadores', 'comercios', 'popups', 'stories', 'codigosValidacao', 'codigosDevolucaoCancelados'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
     const d = AL.configPadrao(); const cf = Object.assign({}, d, c.config || {});
     cf.recompensa = Object.assign({}, d.recompensa, (c.config || {}).recompensa || {});
     cf.textos = Object.assign({}, d.textos, (c.config || {}).textos || {});
@@ -140,6 +162,8 @@
     cf.pwa = Object.assign({}, d.pwa, (c.config || {}).pwa || {});
     cf.popups = Object.assign({}, d.popups, (c.config || {}).popups || {});
     out.popups = out.popups.filter(x => x && typeof x === 'object');
+    cf.stories = Object.assign({}, d.stories, (c.config || {}).stories || {});
+    out.stories = out.stories.filter(x => x && typeof x === 'object');
     out.comercios = out.comercios.filter(x => x && typeof x === 'object').map(x => Object.assign({}, x, { cnpj: String(x.cnpj || '').replace(/\D/g, '') }));
     out.config = cf;
     let mx = Number(out.contadorProdutos) || 0;

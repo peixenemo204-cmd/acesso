@@ -193,6 +193,13 @@
     return `<a class="card notas-cta" href="${href}" id="notas-cta"><span class="nc-ic">${AL.ico('scan')}</span><div class="grow"><b>Ganhe Acessos com suas notas fiscais</b><div class="small muted">${nc ? `Leia o QR code da nota de compra em ${nc === 1 ? '1 comércio parceiro' : nc + ' comércios parceiros'}.` : 'Em breve: notas de comércios parceiros.'}</div></div>${AL.ico('down', 'chev')}</a>`;
   };
 
+  /* atalhos da Home: Loja, Fale conosco e Ganhe Acessos com notas (destaque) */
+  P.atalhosHome = function () {
+    const c = AL.cfg(), wa = AL.waLink(c.whatsapp, c.mensagemPadrao), g = AL.notas.cfg();
+    const t = (href, ic, tx, extra, attrs) => `<a class="atl ${extra || ''}" href="${href}"${attrs || ''}><span class="atl-ic">${AL.ico(ic)}</span><span class="atl-t">${tx}</span></a>`;
+    return `<section class="atalhos" aria-label="Atalhos">${t('../loja/', 'store', 'Ir para a Loja')}${wa ? t(E(wa), 'wa', 'Fale conosco', '', ' target="_blank" rel="noopener noreferrer"') : t('#/mais', 'wa', 'Fale conosco')}${g.ativa ? t('#/notas', 'scan', 'Ganhe Acessos com suas notas fiscais', 'destaque', ' id="atl-notas"') : ''}</section>`;
+  };
+
   P.notasView = function (rt) {
     const g = AL.notas.cfg();
     const html = `${AL.topbarHtml({ titulo: AL.texto('notasTitulo'), sub: 'Ganhe Acessos e prêmios' })}
@@ -207,7 +214,7 @@
       <div id="nf-dyn"></div>
       <div class="notice mt2">${AL.ico('info')}<span>${E(AL.texto('notasAviso'))}</span></div>`;
     return {
-      html, nav: 'inicio',
+      html, nav: 'notas',
       after(root) {
         const dyn = root.querySelector('#nf-dyn'), res = root.querySelector('#nf-res');
         const pintar = () => {

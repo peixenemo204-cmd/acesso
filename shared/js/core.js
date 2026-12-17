@@ -483,11 +483,11 @@
     return { seg, query };
   };
   AL.navHtml = function (app, ativo) {
-    const resg = app === 'loja' ? '../acessos/#/resgatar' : '#/resgatar';
+    const esc = app === 'loja' ? '../acessos/#/notas' : '#/notas';
     const it = (k, href, ic, t) => `<a href="${href}" class="${ativo === k ? 'on' : ''}" ${ativo === k ? 'aria-current="page"' : ''}>${AL.ico(ic)}<span class="t">${t}</span></a>`;
     return `<nav class="bnav" aria-label="Navegação principal"><div class="in">` +
       it('inicio', '#/', 'home', 'Início') + it('ofertas', '#/ofertas', 'tag', 'Ofertas') +
-      `<a href="${resg}" class="center ${ativo === 'resgatar' ? 'on' : ''}"><span class="orb">${AL.ico('gift')}</span><span class="t">Resgatar</span></a>` +
+      `<a href="${esc}" class="center ${ativo === 'notas' ? 'on' : ''}" aria-label="Escanear nota fiscal"><span class="orb">${AL.ico('scan')}</span><span class="t">Escanear nota</span></a>` +
       it('carteira', '#/carteira', 'wallet', 'Carteira') + it('mais', '#/mais', 'dots', 'Mais') + `</div></nav>`;
   };
   AL.topbarHtml = function (opt = {}) {

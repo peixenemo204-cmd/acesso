@@ -21,6 +21,52 @@
       const img = c.imagem ? `<img src="${E(AL.mediaUrl(c.imagem))}" alt="" loading="eager">` : AL.ico('megaphone');
       return `<section class="stories-bar" aria-label="Stories"><button class="st-bub" id="st-open" type="button" aria-label="Abrir stories: ${E(c.nome)}"><span class="st-ring ${this.novos() ? 'new' : 'seen'}"><span class="st-img">${img}</span></span><span class="st-nome">${E(c.nome)}</span></button></section>`;
     },
+
+    /* ---------- carrossel da Home (loop infinito, barras de progresso como nos stories) ---------- */
+    slideHtml(s) {
+      let st;
+      if (s.imagem) st = `background:#111 center/cover no-repeat url("${AL.mediaUrl(s.imagem)}")`;
+      else { const f = FUNDOS[s.fundo] || FUNDOS.laranja; st = `background:linear-gradient(160deg,${f[0]},${f[1]})`; }
+      return `<div class="hc-s" style="${E(st)}"><div class="hc-shade"></div><div class="hc-t">${s.titulo ? `<h3>${E(s.titulo)}</h3>` : ''}${s.texto ? `<p>${E(s.texto)}</p>` : ''}</div></div>`;
+    },
+    carrossel() {
+      const c = this.cfg(), L = this.lista(); if (!c.ativo || !L.length) return '';
+      return `<section class="blk hc-wrap" aria-roledescription="carrossel" aria-label="${E(c.nome)}"><div class="blk-h"><h2>${E(c.nome)}</h2></div>
+        <div class="hc" id="hc" tabindex="0" aria-live="off"><div class="hc-bars">${L.map(() => '<span><i></i></span>').join('')}</div>
+        <div class="hc-track" id="hc-track">${L.map(s => this.slideHtml(s)).join('')}${L.length > 1 ? this.slideHtml(L[0]) : ''}</div>
+        ${L.length > 1 ? `<button class="hc-nav prev" id="hc-prev" type="button" aria-label="Slide anterior">‹</button><button class="hc-nav next" id="hc-next" type="button" aria-label="Próximo slide">›</button>` : ''}</div></section>`;
+    },
+    ligarCarrossel(root) {
+      const hc = (root || document).querySelector('#hc'); if (!hc) return;
+      const L = this.lista(), N = L.length; if (!N) return;
+      const track = hc.querySelector('#hc-track'), bars = [...hc.querySelectorAll('.hc-bars i')];
+      let i = 0, dec = 0, ult = 0, seguro = false, hover = false, visivel = true, x0 = 0, t0 = 0, mov = false, hold = 0;
+      const cur = () => i % N, dur = () => this.dur(L[cur()]);
+      const ir = (n, anim) => { track.style.transition = anim ? 'transform .45s ease' : 'none'; track.style.transform = `translateX(-${n * 100}%)`; };
+      const pinta = () => bars.forEach((b, k) => { b.style.width = k < cur() ? '100%' : k > cur() ? '0%' : Math.min(100, dec / dur() * 100) + '%'; });
+      const prox = () => { dec = 0; if (N < 2) return pinta(); i++; ir(i, true); if (i === N) setTimeout(() => { if (i === N) { i = 0; ir(0, false); pinta(); } }, 480); pinta(); };
+      const ant = () => { dec = 0; if (N < 2) return pinta(); if (i === 0) { i = N; ir(N, false); void track.offsetWidth; } i--; ir(i, true); pinta(); };
+      if ('IntersectionObserver' in window) new IntersectionObserver(es => { visivel = es[0].isIntersecting; }, { threshold: 0.25 }).observe(hc);
+      const volta = t => {
+        if (!hc.isConnected) return;
+        const dt = Math.min(120, t - (ult || t)); ult = t;
+        if (!seguro && !hover && visivel && !document.hidden && !document.getElementById('st-ov') && !document.getElementById('pop-ov')) { dec += dt; if (dec >= dur()) prox(); else pinta(); }
+        requestAnimationFrame(volta);
+      };
+      const bt = (id, f) => { const b = hc.querySelector(id); if (!b) return; ['pointerdown', 'pointerup', 'pointercancel'].forEach(t => b.addEventListener(t, e => e.stopPropagation())); b.addEventListener('click', e => { e.stopPropagation(); f(); }); };
+      bt('#hc-prev', ant); bt('#hc-next', prox);
+      hc.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hover = true; }); hc.addEventListener('pointerleave', () => { hover = false; });
+      hc.addEventListener('pointerdown', e => { x0 = e.clientX; t0 = Date.now(); mov = false; clearTimeout(hold); hold = setTimeout(() => { seguro = true; }, 250); });
+      hc.addEventListener('pointermove', e => { if (Math.abs(e.clientX - x0) > 10) mov = true; });
+      const fim = (e, cancel) => {
+        clearTimeout(hold); const dx = e.clientX - x0, estava = seguro; seguro = false; if (cancel) return;
+        if (Math.abs(dx) > 40) return dx < 0 ? prox() : ant();
+        if (!mov && !estava) AL.stories.abrir(cur());
+      };
+      hc.addEventListener('pointerup', e => fim(e, false)); hc.addEventListener('pointercancel', e => fim(e, true));
+      hc.addEventListener('keydown', e => { if (e.key === 'ArrowRight') prox(); else if (e.key === 'ArrowLeft') ant(); else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); AL.stories.abrir(cur()); } });
+      pinta(); requestAnimationFrame(volta);
+    },
     /* opts: {lista, previa} */
     abrir(inicio, opts) {
       opts = opts || {};

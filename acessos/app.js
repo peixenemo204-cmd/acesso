@@ -51,16 +51,16 @@
     /* sorteia até 2 anúncios distintos de uma só vez (conta a frequência uma vez cada) */
     const a2 = AL.ads.pick('A2', 2).map(a => `<section class="blk"><div class="adslot" data-pos="A2">${AL.adHtml(a)}</div></section>`);
     const html = `${AL.topbarHtml({ semSaldo: true })}
-      ${AL.stories ? AL.stories.bar() : ''}
       ${saldoCard()}${statusDiario()}
-      ${P.notasAtalho('acessos')}
+      ${AL.stories ? AL.stories.carrossel() : ''}
+      ${P.atalhosHome()}
       ${AL.catInfo.origem === 'cache-antigo' ? `<div class="notice warn mt">${AL.ico('alert')}<span>Não foi possível atualizar o catálogo. Exibindo o último conteúdo salvo neste aparelho.</span></div>` : ''}
       ${sp ? `<section class="blk">${AL.sponsorHtml(sp)}</section>` : ''}
       ${a2[0] || ''}
       ${dest.length ? `<section class="blk"><div class="blk-h"><h2>Ofertas em destaque</h2><a href="#/ofertas">Ver todas</a></div><div class="carousel">${dest.map(v => `<div>${P.ofertaCard(v)}</div>`).join('')}</div></section>` : ''}
       <section class="blk"><div class="blk-h"><h2>Produtos para resgate</h2><a href="../loja/">Abrir a Loja</a></div>${P.produtosHome(4)}</section>
       ${a2[1] || ''}`;
-    return { html, nav: 'inicio', after: () => animarRecompensaSeNecessario() };
+    return { html, nav: 'inicio', after: root => { animarRecompensaSeNecessario(); if (AL.stories) AL.stories.ligarCarrossel(document); } };
   }
 
   /* ---------- Carteira ---------- */
@@ -70,7 +70,7 @@
       ${saldoCard()}${statusDiario()}
       ${P.notasAtalho('acessos')}
       <section class="blk card"><h3>O que são Acessos?</h3><div class="prose small" style="margin-top:8px">${AL.prose(c.textos.acessos)}</div>
-        <div class="row wrap mt"><a class="btn" href="../loja/">${AL.ico('store')} Explorar a Loja</a><a class="btn gold" href="#/resgatar">${AL.ico('gift')} Resgatar</a></div></section>
+        <div class="row wrap mt"><a class="btn" href="../loja/">${AL.ico('store')} Explorar a Loja</a><a class="btn gold" href="#/resgatar">${AL.ico('gift')} Resgatar produtos</a></div></section>
       ${AL.slotBlock('A3')}
       <section class="blk card" id="devol"><h3>Resgatar devolução</h3>
         <p class="small muted" style="margin-top:6px">Recebeu um código de devolução pelo WhatsApp? Informe abaixo para recuperar seus Acessos.</p>
@@ -132,7 +132,7 @@
     const html = `${AL.topbarHtml({ titulo: 'Resgatar', sub: 'Use seus Acessos' })}<div id="rg"></div>
       ${AL.slotBlock('A4')}`;
     return {
-      html, nav: 'resgatar',
+      html, nav: 'carteira',
       after(root) {
         const box = root.querySelector('#rg'); let codigo = rt.query.codigo || '';
         const notaLim = `<div class="notice mt">${AL.ico('info')}<span>O estoque não é reservado automaticamente. O atendimento confirma a disponibilidade e combina a entrega ou retirada pelo WhatsApp.</span></div>`;

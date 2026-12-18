@@ -32,8 +32,9 @@
     carrossel() {
       const c = this.cfg(), L = this.lista(); if (!c.ativo || !L.length) return '';
       return `<section class="blk hc-wrap" aria-roledescription="carrossel" aria-label="${E(c.nome)}"><div class="blk-h"><h2>${E(c.nome)}</h2></div>
-        <div class="hc" id="hc" tabindex="0" aria-live="off"><div class="hc-bars">${L.map(() => '<span><i></i></span>').join('')}</div>
+        <div class="hc${(() => { try { return localStorage.getItem('acessos.stories.dica') ? ' visto' : ''; } catch (e) { return ''; } })()}" id="hc" tabindex="0" aria-live="off"><div class="hc-bars">${L.map(() => '<span><i></i></span>').join('')}</div>
         <div class="hc-track" id="hc-track">${L.map(s => this.slideHtml(s)).join('')}${L.length > 1 ? this.slideHtml(L[0]) : ''}</div>
+        <span class="hc-dica" aria-hidden="true"><i class="hc-dedo">${AL.ico('play')}</i><span>Toque para abrir</span></span>
         ${L.length > 1 ? `<button class="hc-nav prev" id="hc-prev" type="button" aria-label="Slide anterior">‹</button><button class="hc-nav next" id="hc-next" type="button" aria-label="Próximo slide">›</button>` : ''}</div></section>`;
     },
     ligarCarrossel(root) {
@@ -72,6 +73,7 @@
       opts = opts || {};
       if (document.getElementById('st-ov')) return;
       const L = opts.lista || this.lista(); if (!L.length) return;
+      if (!opts.previa) { try { localStorage.setItem('acessos.stories.dica', '1'); } catch (e) { /* ignore */ } const h = document.getElementById('hc'); if (h) h.classList.add('visto'); }
       const v = vistos(); let i = typeof inicio === 'number' ? inicio : (() => { const k = L.findIndex(s => v.indexOf(s.id) < 0); return k < 0 ? 0 : k; })();
       const c = this.cfg(), ant = document.activeElement;
       const ov = document.createElement('div'); ov.id = 'st-ov'; ov.className = 'st-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Stories: ' + c.nome);
@@ -98,7 +100,9 @@
       const proximo = () => { if (i >= L.length - 1) return fechar(); i++; mostrar(); };
       const anterior = () => { if (i > 0) i--; mostrar(); };
       const volta = t => { if (fechado) return; const dt = Math.min(120, t - (ult || t)); ult = t; if (!pausado && !document.hidden) { dec += dt; if (dec >= dur) { proximo(); } else pinta(); } raf = requestAnimationFrame(volta); };
-      function fechar() { if (fechado) return; fechado = true; cancelAnimationFrame(raf); document.removeEventListener('keydown', tecla); ov.classList.remove('on'); document.body.classList.remove('pop-lock'); setTimeout(() => ov.remove(), 200); const rg = document.querySelector('#st-open .st-ring'); if (rg && !opts.previa) rg.className = 'st-ring ' + (AL.stories.novos() ? 'new' : 'seen'); try { if (ant && ant.focus) ant.focus(); } catch (e) { /* ignore */ } }
+      let empilhado = false;
+      const aoVoltar = () => { if (empilhado) { empilhado = false; fechar(); } };
+      function fechar() { if (fechado) return; fechado = true; window.removeEventListener('popstate', aoVoltar); if (empilhado) { empilhado = false; try { history.back(); } catch (e) { /* ignore */ } } cancelAnimationFrame(raf); document.removeEventListener('keydown', tecla); ov.classList.remove('on'); document.body.classList.remove('pop-lock'); setTimeout(() => ov.remove(), 200); const rg = document.querySelector('#st-open .st-ring'); if (rg && !opts.previa) rg.className = 'st-ring ' + (AL.stories.novos() ? 'new' : 'seen'); try { if (ant && ant.focus) ant.focus(); } catch (e) { /* ignore */ } }
       const tecla = e => { if (e.key === 'Escape') fechar(); else if (e.key === 'ArrowRight') proximo(); else if (e.key === 'ArrowLeft') anterior(); else if (e.key === 'Tab') { const f = ov.querySelectorAll('a[href],button'); if (!f.length) return; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } };
       document.addEventListener('keydown', tecla);
       ov.querySelector('#st-x').onclick = fechar;
@@ -110,6 +114,7 @@
         z.addEventListener('pointerup', e => fim(e, false)); z.addEventListener('pointercancel', e => fim(e, true));
       });
       ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
+      try { history.pushState({ st: 1 }, '', location.href); empilhado = true; window.addEventListener('popstate', aoVoltar); } catch (e) { empilhado = false; }
       mostrar(); raf = requestAnimationFrame(volta); ov.querySelector('#st-x').focus();
       return { fechar };
     }

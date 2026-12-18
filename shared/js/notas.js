@@ -38,7 +38,7 @@
 
   /* ---------- Estado local ---------- */
   const NK = 'acessos.notas.v1';
-  const padrao = () => ({ usadas: {}, hist: [], dia: { d: '', n: 0 }, prog: {} });
+  const padrao = () => ({ usadas: {}, hist: [], dia: { d: '', n: 0 }, prog: {}, pend: {} });
   AL.notas = {
     get() { const d = Object.assign(padrao(), AL.store.get(NK, null) || {}); return d; },
     save(d) { AL.store.set(NK, d); },
@@ -46,13 +46,26 @@
     comercios() { return (AL.cat.comercios || []).filter(c => c && c.ativo !== false); },
     comercioPorCnpj(cnpj) { return this.comercios().find(c => AL.cnpjLimpo(c.cnpj) === cnpj) || null; },
     acessosDe(c) { const g = this.cfg(); const v = c && c.acessosPorNota; return (v === '' || v == null || isNaN(Number(v))) ? Math.max(0, Math.floor(Number(g.acessosPorNota) || 0)) : Math.max(0, Math.floor(Number(v))); },
-    /* programa de fidelidade do comércio: ativo, preenchido e dentro da validade */
-    programa(c) {
-      const g = c && c.programa; if (!g || !g.ativo || !g.produto || !(Number(g.notasNecessarias) >= 1)) return null;
-      if (g.validade && AL.diasAte(g.validade) < 0) return null;
-      return { produto: g.produto, descricao: g.descricao || '', imagem: g.imagem || '', condicoes: g.condicoes || '', validade: g.validade || '', necessarias: Math.floor(Number(g.notasNecessarias)) };
+    /* prêmios do programa do comércio (aceita o formato antigo, com um prêmio só): ativos, preenchidos e dentro da validade */
+    premios(c) {
+      const g = c && c.programa; if (!g || !g.ativo) return [];
+      const bruto = Array.isArray(g.premios) && g.premios.length ? g.premios : (g.produto ? [{ id: 'p1', produto: g.produto, descricao: g.descricao, imagem: g.imagem, notasNecessarias: g.notasNecessarias, validade: g.validade, condicoes: g.condicoes }] : []);
+      return bruto.map((p, k) => ({ p, k })).filter(({ p }) => p && p.produto && Number(p.notasNecessarias) >= 1 && p.ativo !== false && !(p.validade && AL.diasAte(p.validade) < 0))
+        .map(({ p, k }) => ({ id: p.id || 'p' + (k + 1), produto: p.produto, descricao: p.descricao || '', imagem: p.imagem || '', condicoes: p.condicoes || '', validade: p.validade || '', necessarias: Math.floor(Number(p.notasNecessarias)) }));
     },
-    progresso(c) { const d = this.get(); const l = ((d.prog[c.id] || {}).lista || []); return { lista: l, n: l.length, ret: (d.prog[c.id] || {}).ret || 0 }; },
+    premio(c, id) { const l = this.premios(c); return id ? (l.find(x => x.id === id) || null) : (l[0] || null); },
+    programa(c) { return this.premio(c); },
+    chaveProg(c, pg) { return !pg || pg.id === 'p1' ? c.id : c.id + '|' + pg.id; },
+    progresso(c, pg) { const d = this.get(), k = this.chaveProg(c, pg || this.premio(c)), r = d.prog[k] || {}; const l = r.lista || []; return { lista: l, n: l.length, ret: r.ret || 0 }; },
+    pendentes(c) { return (this.get().pend[c.id] || []).slice(); },
+    /* manda uma nota (já lida) que estava sem destino para o cartão de um prêmio */
+    atribuir(c, premioId, chave) {
+      const pg = this.premio(c, premioId); if (!pg) return { ok: false };
+      const d = this.get(), l = d.pend[c.id] || [], k = chave ? l.findIndex(x => x.chave === chave) : 0; if (k < 0 || !l.length) return { ok: false };
+      const nt = l.splice(k, 1)[0]; if (!l.length) delete d.pend[c.id];
+      const ch = this.chaveProg(c, pg), pr = d.prog[ch] || { lista: [], ret: 0 }; pr.lista.push({ em: nt.em, num: nt.num, serie: nt.serie }); d.prog[ch] = pr; this.save(d);
+      return { ok: true, premio: pg, n: pr.lista.length, necessarias: pg.necessarias };
+    },
     /* processa o texto lido (QR ou digitado). Retorna {ok, erro} ou {ok, comercio, acessos, de, para, prog} */
     processar(texto) {
       const cfg = this.cfg();
@@ -76,15 +89,17 @@
       d.dia.n++;
       d.hist.unshift({ em: new Date().toISOString(), c: c.id, nome: c.nome, a: ac, num: info.numero, serie: info.serie });
       d.hist = d.hist.slice(0, 30);
-      const pg = this.programa(c);
-      if (pg) { const pr = d.prog[c.id] || { lista: [], ret: 0 }; pr.lista.push({ em: new Date().toISOString(), num: info.numero, serie: info.serie }); d.prog[c.id] = pr; }
+      const ps = this.premios(c), agora = new Date().toISOString();
+      let pg = null, escolher = null;
+      if (ps.length === 1) { const ch = this.chaveProg(c, ps[0]), pr = d.prog[ch] || { lista: [], ret: 0 }; pr.lista.push({ em: agora, num: info.numero, serie: info.serie }); d.prog[ch] = pr; pg = { produto: ps[0].produto, n: pr.lista.length, necessarias: ps[0].necessarias }; }
+      else if (ps.length > 1) { (d.pend[c.id] = d.pend[c.id] || []).push({ chave, em: agora, num: info.numero, serie: info.serie }); escolher = { chave, comercio: c }; }
       this.save(d);
-      return { ok: true, comercio: c, acessos: ac, de, para: u.saldo, programa: pg ? { produto: pg.produto, n: d.prog[c.id].lista.length, necessarias: pg.necessarias } : null };
+      return { ok: true, comercio: c, acessos: ac, de, para: u.saldo, programa: pg, escolher };
     },
     /* consome as notas do programa depois que o cliente recebeu o prêmio */
-    retirar(c) {
-      const pg = this.programa(c); if (!pg) return false;
-      const d = this.get(), pr = d.prog[c.id]; if (!pr || pr.lista.length < pg.necessarias) return false;
+    retirar(c, premioId) {
+      const pg = this.premio(c, premioId); if (!pg) return false;
+      const d = this.get(), pr = d.prog[this.chaveProg(c, pg)]; if (!pr || pr.lista.length < pg.necessarias) return false;
       pr.lista.splice(0, pg.necessarias); pr.ret = (pr.ret || 0) + 1; this.save(d); return true;
     }
   };
@@ -148,9 +163,57 @@
     });
   }
 
+  /* ---------- leitor de código de barras (QuaggaJS: Code 128 e Intercalado 2 de 5) ---------- */
+  let quaggaP = null;
+  const carregarQuagga = () => window.Quagga ? Promise.resolve() : (quaggaP = quaggaP || new Promise((res, rej) => {
+    const sc = document.createElement('script'); sc.src = new URL('../shared/js/quagga.min.js?v=1', location.href).href; sc.onload = res; sc.onerror = () => { quaggaP = null; rej(new Error('quagga')); }; document.head.appendChild(sc);
+  }));
+  const LEITORES = ['code_128_reader', 'i2of5_reader'];
+  /* devolve a chave de 44 números se o texto lido for uma chave válida (descarta leituras erradas) */
+  const chaveDeBarras = t => { const ch = t && AL.nf.extrair(String(t)); return ch && AL.nf.dvOk(ch) ? ch : null; };
+  async function lerFotoBarras(file) {
+    await carregarQuagga();
+    let bmp; try { bmp = await createImageBitmap(file); } catch (e) { bmp = await new Promise((ok, no) => { const i = new Image(), u = URL.createObjectURL(file); i.onload = () => ok(i); i.onerror = no; i.src = u; }); }
+    const W = bmp.width || bmp.naturalWidth, H = bmp.height || bmp.naturalHeight;
+    for (const max of [1600, 1000, 2400, 700]) for (const patch of ['medium', 'large', 'small']) {
+      const k = Math.min(1, max / Math.max(W, H)); const cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k);
+      const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(bmp, 0, 0, cv.width, cv.height);
+      const url = cv.toDataURL('image/png');
+      const t = await new Promise(ok => { try { window.Quagga.decodeSingle({ src: url, numOfWorkers: 0, locate: true, inputStream: { size: Math.max(cv.width, cv.height), singleChannel: false }, locator: { patchSize: patch, halfSample: false }, decoder: { readers: LEITORES } }, r => ok(r && r.codeResult ? r.codeResult.code : null)); } catch (e) { ok(null); } });
+      const ch = chaveDeBarras(t); if (ch) return ch;
+    }
+    return null;
+  }
+  function abrirCameraBarras(aoLer) {
+    let ativo = false, parado = false;
+    const parar = () => { parado = true; if (ativo) { try { window.Quagga.offDetected(); window.Quagga.stop(); } catch (e) { /* ignore */ } ativo = false; } };
+    AL.sheet({
+      titulo: 'Ler código de barras da nota', largo: true, fixo: true, semFoco: true,
+      html: `<div class="scanbox barras"><div id="qb-alvo" class="qb-alvo"></div><div class="scanframe wide"><i></i></div></div>
+        <div class="small muted" id="sc-s" style="text-align:center;margin-top:10px" aria-live="polite">Abrindo a câmera…</div>
+        <div class="acts"><button class="btn ghost" id="sc-x">Cancelar</button></div>`,
+      onClose: parar,
+      async onMount(el, close) {
+        el.querySelector('#sc-x').onclick = () => close(null);
+        const st = el.querySelector('#sc-s');
+        const falha = m => { st.innerHTML = `<span class="err">${m}</span>`; };
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.isSecureContext) return falha('A câmera só funciona em endereço seguro (https). Use “Foto” ou digite a chave.');
+        try { await carregarQuagga(); } catch (e) { return falha('Não foi possível carregar o leitor de código de barras. Use “Foto” ou digite a chave.'); }
+        if (parado) return;
+        window.Quagga.init({ inputStream: { type: 'LiveStream', target: el.querySelector('#qb-alvo'), constraints: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } },
+          locator: { patchSize: 'large', halfSample: false }, numOfWorkers: 0, frequency: 8, locate: true, decoder: { readers: LEITORES } }, err => {
+          if (err) return falha('Não foi possível usar a câmera (permissão negada ou indisponível). Use “Foto” ou digite a chave.');
+          if (parado) return;
+          ativo = true; window.Quagga.start(); st.textContent = 'Deixe o código de barras da nota deitado, inteiro e bem iluminado dentro do quadro.';
+          window.Quagga.onDetected(r => { const ch = chaveDeBarras(r && r.codeResult && r.codeResult.code); if (ch && !parado) { parar(); close(null); aoLer(ch); } });
+        });
+      }
+    });
+  }
+
   /* ---------- cupom do prêmio (balcão) ---------- */
-  function cupomPremio(c, aoRetirar) {
-    const pg = AL.notas.programa(c), pr = AL.notas.progresso(c); if (!pg) return;
+  function cupomPremio(c, premioId, aoRetirar) {
+    const pg = AL.notas.premio(c, premioId), pr = pg && AL.notas.progresso(c, pg); if (!pg) return;
     const cf = AL.cfg();
     const notas = pr.lista.slice(0, pg.necessarias).map(n => `<li>Nota nº ${E(n.num)} (série ${E(n.serie)}) · ${E(AL.fmtData(String(n.em).slice(0, 10)))}</li>`).join('');
     const html = `<div class="cupom"><div class="cp-top"><span>${E(cf.nomePlataforma || 'Acessos')}${cf.cidade ? ' · ' + E(cf.cidade) : ''}</span><span class="cp-live"><i></i>AO VIVO</span></div>
@@ -168,21 +231,42 @@
       const tick = () => { if (!el.isConnected) { clearInterval(t); return; } const d = new Date(); h.textContent = d.toLocaleTimeString('pt-BR', { hour12: false }); dt.textContent = d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }); };
       const t = setInterval(tick, 250); tick();
       el.querySelector('#cp-x').onclick = () => close(null);
-      el.querySelector('#cp-ok').onclick = () => { if (AL.notas.retirar(c)) { close(true); AL.toast('Prêmio registrado. Boa!', 'ok'); if (aoRetirar) aoRetirar(); } else { close(null); AL.toast('Notas insuficientes.', 'err'); if (aoRetirar) aoRetirar(); } };
+      el.querySelector('#cp-ok').onclick = () => { if (AL.notas.retirar(c, pg.id)) { close(true); AL.toast('Prêmio registrado. Boa!', 'ok'); if (aoRetirar) aoRetirar(); } else { close(null); AL.toast('Notas insuficientes.', 'err'); if (aoRetirar) aoRetirar(); } };
     } });
   }
 
   /* ---------- UI pública ---------- */
-  function cartaoPrograma(c) {
-    const pg = AL.notas.programa(c); if (!pg) return '';
-    const pr = AL.notas.progresso(c), n = Math.min(pr.n, pg.necessarias), pct = Math.round(n / pg.necessarias * 100), pronto = pr.n >= pg.necessarias;
+  function cartaoPrograma(c, pg, varios, temPend) {
+    const pr = AL.notas.progresso(c, pg), n = Math.min(pr.n, pg.necessarias), pct = Math.round(n / pg.necessarias * 100), pronto = pr.n >= pg.necessarias;
     const img = pg.imagem ? `<img src="${E(AL.mediaUrl(pg.imagem))}" alt="" loading="lazy">` : AL.ico('gift');
-    return `<article class="card prog ${pronto ? 'pronto' : ''}" data-prog="${E(c.id)}"><div class="row" style="align-items:flex-start;gap:12px"><div class="pimg">${img}</div>
+    return `<article class="card prog ${pronto ? 'pronto' : ''}" data-prog="${E(c.id)}" data-pid="${E(pg.id)}"><div class="row" style="align-items:flex-start;gap:12px"><div class="pimg">${img}</div>
       <div class="grow"><div class="small muted">${E(c.nome)}</div><h3>${E(pg.produto)}</h3>${pg.descricao ? `<div class="small muted">${E(pg.descricao)}</div>` : ''}</div></div>
       <div class="pbar mt" role="progressbar" aria-valuemin="0" aria-valuemax="${pg.necessarias}" aria-valuenow="${n}"><i style="width:${pct}%"></i></div>
       <div class="row between small mt"><b>${n}/${pg.necessarias} ${pg.necessarias === 1 ? 'nota' : 'notas'}</b><span class="muted">${pg.validade ? 'Até ' + E(AL.fmtData(pg.validade)) : 'Sem prazo definido'}</span></div>
-      ${pronto ? `<button class="btn gold block mt" data-premio="${E(c.id)}">${AL.ico('gift')} Resgatar prêmio no balcão</button>` : `<div class="small muted mt">Faltam ${pg.necessarias - n} ${pg.necessarias - n === 1 ? 'nota' : 'notas'}. Só valem notas de ${E(c.nome)}.</div>`}
+      ${pronto ? `<button class="btn gold block mt" data-premio="${E(c.id)}" data-pid="${E(pg.id)}">${AL.ico('gift')} Resgatar prêmio no balcão</button>` : `<div class="small muted mt">Faltam ${pg.necessarias - n} ${pg.necessarias - n === 1 ? 'nota' : 'notas'}. Só valem notas de ${E(c.nome)}.</div>`}
+      ${varios && temPend ? `<button class="btn soft sm block mt" data-usar="${E(c.id)}" data-pid="${E(pg.id)}">Usar uma nota aguardando neste prêmio</button>` : ''}
       ${pr.ret ? `<div class="tiny muted mt">Prêmios já retirados neste aparelho: ${pr.ret}</div>` : ''}</article>`;
+  }
+  /* todos os cartões de um comércio (um por prêmio) + aviso de notas aguardando escolha */
+  function cartoesComercio(c) {
+    const ps = AL.notas.premios(c); if (!ps.length) return '';
+    const pend = AL.notas.pendentes(c).length;
+    const aviso = pend ? `<div class="notice warn" data-pend="${E(c.id)}">${AL.ico('alert')}<span><b>${pend} ${pend === 1 ? 'nota aguardando' : 'notas aguardando'} escolha</b> em ${E(c.nome)}. Escolha para qual prêmio ${pend === 1 ? 'ela vai' : 'elas vão'}.</span><button class="btn sm" data-escolher="${E(c.id)}">Escolher prêmio</button></div>` : '';
+    return aviso + ps.map(p => cartaoPrograma(c, p, ps.length > 1, pend > 0)).join('');
+  }
+  /* janela "para qual prêmio vai esta nota?" */
+  function escolherPremio(c, chave, aoFim) {
+    const ps = AL.notas.premios(c); if (ps.length < 2) return;
+    const item = p => { const pr = AL.notas.progresso(c, p), n = Math.min(pr.n, p.necessarias); return `<button class="card row esc-op" style="gap:12px;text-align:left;width:100%" data-ep="${E(p.id)}"><div class="pimg sm">${p.imagem ? `<img src="${E(AL.mediaUrl(p.imagem))}" alt="">` : AL.ico('gift')}</div><div class="grow"><b>${E(p.produto)}</b><div class="pbar" style="margin:6px 0 2px"><i style="width:${Math.round(n / p.necessarias * 100)}%"></i></div><div class="small muted">${n}/${p.necessarias} ${p.necessarias === 1 ? 'nota' : 'notas'}</div></div>${AL.ico('check', 'chev')}</button>`; };
+    AL.sheet({ titulo: 'Para qual prêmio vai esta nota?', semFoco: true,
+      html: `<p class="small muted">Nota lida em <b>${E(c.nome)}</b>. Escolha o brinde que você quer juntar. Se fechar agora, a nota fica guardada e você escolhe depois.</p><div class="col" id="esc-l">${ps.map(item).join('')}</div><div class="acts"><button class="btn ghost" id="esc-x">Escolher depois</button></div>`,
+      onMount(el, close) {
+        el.querySelector('#esc-x').onclick = () => close(null);
+        el.querySelector('#esc-l').addEventListener('click', e => {
+          const b = e.target.closest('[data-ep]'); if (!b) return; const r = AL.notas.atribuir(c, b.dataset.ep, chave);
+          close(r.ok ? r : null); if (r.ok) AL.toast(`Nota enviada para “${r.premio.produto}”: ${Math.min(r.n, r.necessarias)}/${r.necessarias}`, 'ok', 3500); if (aoFim) aoFim(r);
+        });
+      } });
   }
 
   /* cartão de atalho para Home/Carteira */
@@ -205,7 +289,8 @@
     const html = `${AL.topbarHtml({ titulo: AL.texto('notasTitulo'), sub: 'Ganhe Acessos e prêmios' })}
       <div class="page-title"><h1>${E(AL.texto('notasTitulo'))}</h1><p>${E(AL.texto('notasSub'))}</p></div>
       ${g.ativa ? `<section class="card glow" id="nf-box">
-        <div class="row wrap"><button class="btn grow" id="nf-cam">${AL.ico('scan')} Ler QR code</button><label class="btn soft grow" for="nf-foto">${AL.ico('image')} Foto do QR</label><input type="file" accept="image/*" id="nf-foto" class="sr"></div>
+        <div class="row wrap"><button class="btn grow" id="nf-cam">${AL.ico('scan')} Ler QR code</button><button class="btn grow" id="nf-bar">${AL.ico('barcode')} Ler código de barras</button></div>
+        <div class="row wrap mt"><label class="btn soft grow" for="nf-foto">${AL.ico('image')} Foto do QR ou do código de barras</label><input type="file" accept="image/*" id="nf-foto" class="sr"></div>
         <label class="f" for="nf-chave">Ou digite a chave de acesso (44 números)</label>
         <div class="row"><input class="inp grow" id="nf-chave" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 …" aria-describedby="nf-regras"><button class="btn" id="nf-ok">Validar</button></div>
         <div id="nf-res" class="mt" aria-live="polite"></div>
@@ -219,9 +304,9 @@
         const dyn = root.querySelector('#nf-dyn'), res = root.querySelector('#nf-res');
         const pintar = () => {
           const cs = AL.notas.comercios(), d = AL.notas.get();
-          const progs = cs.map(cartaoPrograma).filter(Boolean);
+          const progs = cs.map(cartoesComercio).filter(Boolean);
           const hist = d.hist.slice(0, 8);
-          dyn.innerHTML = `${progs.length ? `<section class="blk"><div class="blk-h"><h2>Programas de fidelidade</h2></div><div class="col">${progs.join('')}</div></section>` : ''}
+          dyn.innerHTML = `${progs.length ? `<section class="blk"><div class="blk-h"><h2>Programas de fidelidade</h2></div><div class="col" id="nf-progs">${progs.join('')}</div></section>` : ''}
             <section class="blk"><div class="blk-h"><h2>Comércios parceiros</h2></div>${cs.length ? `<div class="col">${cs.map(c => `<div class="card row" style="gap:12px"><div class="pimg sm">${c.logo ? `<img src="${E(AL.mediaUrl(c.logo))}" alt="" loading="lazy">` : AL.ico('store2')}</div><div class="grow"><b>${E(c.nome)}</b>${c.endereco ? `<div class="small muted">${E(c.endereco)}</div>` : ''}</div><span class="badge gold">+${AL.int(AL.notas.acessosDe(c))} ${AL.plural(AL.notas.acessosDe(c), 'Acesso', 'Acessos')}</span></div>`).join('')}</div>` : `<div class="notice">${AL.ico('info')}<span>Ainda não há comércios parceiros cadastrados.</span></div>`}</section>
             ${hist.length ? `<section class="blk"><div class="blk-h"><h2>Últimas notas lidas</h2></div><div class="col">${hist.map(h => `<div class="card row between"><div><b>${E(h.nome)}</b><div class="small muted">Nota nº ${E(h.num)} · ${E(AL.fmtDataHora(h.em))}</div></div><span class="badge ok">+${AL.int(h.a)}</span></div>`).join('')}</div></section>` : ''}`;
         };
@@ -229,9 +314,10 @@
         const mostrar = r => {
           if (!r.ok) { res.innerHTML = `<div class="notice err" role="alert">${AL.ico('alert')}<span>${E(r.erro)}</span></div>`; AL.toast(r.erro, 'err', 4500); return; }
           const pg = r.programa;
-          res.innerHTML = `<div class="notice ok">${AL.ico('check')}<span>${E(AL.tpl(AL.texto('notasMsgOk'), { comercio: r.comercio.nome }))} ${r.acessos > 0 ? `+${AL.int(r.acessos)} ${AL.plural(r.acessos, 'Acesso', 'Acessos')}. Seu saldo agora é de ${AL.acessosTxt(r.para)}.` : ''}${pg ? ` Cartão “${E(pg.produto)}”: ${Math.min(pg.n, pg.necessarias)}/${pg.necessarias}.` : ''}</span></div>
+          res.innerHTML = `<div class="notice ok">${AL.ico('check')}<span>${E(AL.tpl(AL.texto('notasMsgOk'), { comercio: r.comercio.nome }))} ${r.acessos > 0 ? `+${AL.int(r.acessos)} ${AL.plural(r.acessos, 'Acesso', 'Acessos')}. Seu saldo agora é de ${AL.acessosTxt(r.para)}.` : ''}${pg ? ` Cartão “${E(pg.produto)}”: ${Math.min(pg.n, pg.necessarias)}/${pg.necessarias}.` : ''}${r.escolher ? ' Escolha para qual prêmio esta nota vai.' : ''}</span></div>
             <button class="btn soft block mt" id="nf-outra">${AL.ico('scan')} Ler outra nota</button>`;
           const o = res.querySelector('#nf-outra'); if (o) o.onclick = () => abrirCamera(processar);
+          if (r.escolher) { setTimeout(() => escolherPremio(r.comercio, r.escolher.chave, pintar), 350); }
           if (r.acessos > 0) {
             const els = AL.$$('[data-saldo]'); els.forEach(e => { e.textContent = AL.int(r.de); });
             AL.flyCoin(AL.$('[data-saldo-target]'), 'receber').then(() => { AL.$$('[data-saldo]').forEach(e => AL.countUp(e, r.de, r.para, 800)); });
@@ -241,6 +327,7 @@
         const processar = texto => { const r = AL.notas.processar(texto); mostrar(r); pintar(); };
         if (g.ativa) {
           root.querySelector('#nf-cam').onclick = () => abrirCamera(processar);
+          root.querySelector('#nf-bar').onclick = () => abrirCameraBarras(processar);
           const chave = root.querySelector('#nf-chave');
           root.querySelector('#nf-ok').onclick = () => { const r = AL.notas.processar(chave.value); mostrar(r); pintar(); if (r.ok) chave.value = ''; };
           chave.addEventListener('keydown', e => { if (e.key === 'Enter') root.querySelector('#nf-ok').click(); });
@@ -248,11 +335,17 @@
             const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
             res.innerHTML = `<div class="small muted">Lendo a imagem…</div>`;
             let t = null; try { t = await lerFoto(f); } catch (er) { t = null; }
-            if (!t) { res.innerHTML = `<div class="notice err" role="alert">${AL.ico('alert')}<span>Não consegui ler um QR code nesta foto. Tente uma foto mais nítida, com o QR inteiro e bem iluminado, ou digite a chave.</span></div>`; return; }
+            if (!t) { try { t = await lerFotoBarras(f); } catch (er) { t = null; } }
+            if (!t) { res.innerHTML = `<div class="notice err" role="alert">${AL.ico('alert')}<span>Não consegui ler um QR code nem um código de barras nesta foto. Tente uma foto mais nítida, com o código inteiro e bem iluminado, ou digite a chave.</span></div>`; return; }
             processar(t);
           };
         }
-        dyn.addEventListener('click', e => { const b = e.target.closest('[data-premio]'); if (!b) return; const c = AL.notas.comercios().find(x => x.id === b.dataset.premio); if (c) cupomPremio(c, pintar); });
+        dyn.addEventListener('click', e => {
+          const comOf = id => AL.notas.comercios().find(x => x.id === id);
+          let b = e.target.closest('[data-premio]'); if (b) { const c = comOf(b.dataset.premio); if (c) cupomPremio(c, b.dataset.pid, pintar); return; }
+          b = e.target.closest('[data-escolher]'); if (b) { const c = comOf(b.dataset.escolher), l = c && AL.notas.pendentes(c); if (l && l.length) escolherPremio(c, l[0].chave, pintar); return; }
+          b = e.target.closest('[data-usar]'); if (b) { const c = comOf(b.dataset.usar); if (!c) return; const r = AL.notas.atribuir(c, b.dataset.pid); if (r.ok) AL.toast(`Nota enviada para “${r.premio.produto}”: ${Math.min(r.n, r.necessarias)}/${r.necessarias}`, 'ok', 3500); pintar(); }
+        });
       }
     };
   };

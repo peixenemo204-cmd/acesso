@@ -149,7 +149,7 @@
     S.ofertas.forEach(o => add(o.imagem)); S.anuncios.forEach(a => add(a.imagem)); S.patrocinadores.forEach(p => add(p.imagem));
     (S.popups || []).forEach(x => add(x.imagem));
     (S.stories || []).forEach(x => add(x.imagem)); add((S.config.stories || {}).imagem);
-    (S.comercios || []).forEach(c => { add(c.logo); if (c.programa) add(c.programa.imagem); });
+    (S.comercios || []).forEach(c => { add(c.logo); if (c.programa) { add(c.programa.imagem); (c.programa.premios || []).forEach(x => add(x && x.imagem)); } });
     return Array.from(s);
   };
   async function blobMidia(p) {

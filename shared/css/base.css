@@ -460,3 +460,19 @@ body.pop-lock{overflow:hidden}
 .bnav a.center .orb svg{width:30px;height:30px}
 @media (prefers-reduced-motion:reduce){.hc-track{transition:none!important}}
 .bnav a.center .t{white-space:nowrap;font-size:.64rem;letter-spacing:-.2px}
+
+/* dica "Toque para abrir" no carrossel */
+.hc-dica{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;align-items:center;gap:7px;padding:7px 12px 7px 8px;border-radius:999px;background:rgba(255,255,255,.94);color:#c24d00;font-size:.78rem;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.28);pointer-events:none;animation:hcPulse 2s ease-in-out infinite}
+.hc-dedo{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ff6b00;color:#fff;font-style:normal;position:relative}
+.hc-dedo svg{width:12px;height:12px}
+.hc-dedo:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #ff6b00;opacity:0;animation:hcOnda 2s ease-out infinite}
+@keyframes hcPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes hcOnda{0%{transform:scale(.7);opacity:.9}80%,100%{transform:scale(1.7);opacity:0}}
+.hc.visto .hc-dica{animation:none;opacity:.85}.hc.visto .hc-dedo:after{display:none}
+@media (prefers-reduced-motion:reduce){.hc-dica,.hc-dedo:after{animation:none!important}}
+
+/* leitor de código de barras */
+.scanbox.barras{position:relative;aspect-ratio:4/3;background:#000;border-radius:16px;overflow:hidden}
+.qb-alvo,.qb-alvo video{width:100%;height:100%;display:block;object-fit:cover}
+.qb-alvo canvas{display:none}
+.scanframe.wide{inset:auto;left:6%;right:6%;top:36%;height:28%;border-radius:12px}

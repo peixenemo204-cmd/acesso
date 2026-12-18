@@ -53,7 +53,7 @@
     const html = `${AL.topbarHtml({ semSaldo: true })}
       ${saldoCard()}${statusDiario()}
       ${AL.stories ? AL.stories.carrossel() : ''}
-      ${P.atalhosHome()}
+      ${AL.atalhos ? AL.atalhos.html() : ''}
       ${AL.catInfo.origem === 'cache-antigo' ? `<div class="notice warn mt">${AL.ico('alert')}<span>Não foi possível atualizar o catálogo. Exibindo o último conteúdo salvo neste aparelho.</span></div>` : ''}
       ${sp ? `<section class="blk">${AL.sponsorHtml(sp)}</section>` : ''}
       ${a2[0] || ''}
@@ -223,6 +223,6 @@
   P.iniciar({
     titulo: 'Acessos', ctx,
     aposCatalogo: () => { checarRecompensa(); },
-    rotas: { inicio, carteira, resgatar, notas: P.notasView }
+    rotas: { inicio, carteira, resgatar, notas: P.notasView, indicar: () => AL.convite.view() }
   });
 })();

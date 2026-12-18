@@ -1,7 +1,7 @@
 /* Service worker compartilhado. Troque VERSAO quando mudar a lista de arquivos. */
-const VERSAO = 'acessos-sw-v1';
+const VERSAO = 'acessos-sw-v2';
 const BASE = self.registration.scope;
-const SHELL = ['./', 'index.html', 'app.js', 'manifest.webmanifest', '../shared/css/base.css', '../shared/js/core.js', '../shared/js/pub.js', '../shared/js/notas.js', '../shared/js/pwa.js', '../shared/js/popup.js', '../shared/js/stories.js', '../shared/icons/icon-192.png'];
+const SHELL = ['./', 'index.html', 'app.js', 'manifest.webmanifest', '../shared/css/base.css', '../shared/js/core.js', '../shared/js/pub.js', '../shared/js/notas.js', '../shared/js/pwa.js', '../shared/js/popup.js', '../shared/js/stories.js', '../shared/js/convite.js', '../shared/icons/icon-192.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(VERSAO).then(c => Promise.all(SHELL.map(u => c.add(new URL(u, BASE).href).catch(() => null)))));

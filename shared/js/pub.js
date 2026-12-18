@@ -150,6 +150,7 @@
     const outro = ctx.app === 'acessos' ? it('../loja/', 'store', 'Abrir a Loja') : it('../acessos/', 'wallet', 'Abrir o app Acessos');
     const html = `${AL.topbarHtml({ titulo: 'Mais', sub: c.nomePlataforma })}
       <div class="page-title"><h1>Mais</h1></div>
+      ${AL.pwa ? AL.pwa.maisHtml() : ''}
       <div class="menu-list">
         ${ctx.app === 'acessos' ? it('#/notas', 'scan', 'Ler nota fiscal e programas') : it('../acessos/#/notas', 'scan', 'Ler nota fiscal e programas')}
         ${it('#/texto/comoFunciona', 'help', AL.TEXTOS_ROTULOS.comoFunciona)}
@@ -208,7 +209,7 @@
     }
     window.addEventListener('hashchange', render);
     window.addEventListener('al:user', AL.refreshSaldo);
-    if (r.ok) { try { if (AL.pwa) AL.pwa.iniciar(cfg.ctx.app); if (AL.popups) AL.popups.iniciar(cfg.ctx.app); } catch (e) { console.error(e); } }
+    if (r.ok) { try { if (AL.pwa) AL.pwa.iniciar(cfg.ctx.app); let conv = false; if (AL.convite && cfg.ctx.app === 'acessos') { const ja = new URLSearchParams(location.search).has('conv'); AL.convite.bemVindo(); conv = ja && !!document.getElementById('conv-ov'); } if (AL.popups && !conv) AL.popups.iniciar(cfg.ctx.app); } catch (e) { console.error(e); } }
     /* tocar no item da barra que já está aberto recarrega a tela (ex.: sair do "Pedido criado" para um novo resgate) */
     root.addEventListener('click', e => { const a = e.target.closest('.bnav a'); if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); render(); } });
     render();

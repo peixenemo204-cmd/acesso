@@ -62,6 +62,19 @@
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     bell: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>',
     barcode: '<path d="M4 5v14M7 5v14M11 5v14M14 5v14M17 5v14M20 5v14"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M17 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.2A6.5 6.5 0 0 1 21.5 20"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    heart: '<path d="M12 20s-7.5-4.6-9.2-9.3A4.8 4.8 0 0 1 12 6.8a4.8 4.8 0 0 1 9.2 3.9C19.5 15.4 12 20 12 20z"/>',
+    phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+    pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
+    link: '<path d="M10 14a4.500 4.500 0 0 0 6.400 0l3-3a4.500 4.500 0 0 0-6.400-6.400l-1 1"/><path d="M14 10a4.500 4.500 0 0 0-6.400 0l-3 3a4.500 4.500 0 0 0 6.400 6.400l1-1"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6.500L21 7"/>',
+    send: '<path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/>',
+    cart: '<circle cx="9" cy="20" r="1.500"/><circle cx="18" cy="20" r="1.500"/><path d="M3 4h2.500l2.200 11h11l2-8H6.500"/>',
+    percent: '<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.500"/><circle cx="17" cy="17" r="2.500"/>',
+    camera: '<path d="M4 8a2 2 0 0 1 2-2h2l1.500-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.500"/>',
+    smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14a4.500 4.500 0 0 0 8 0M9 9.500h.01M15 9.500h.01"/>',
     scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10"/>',
     store2: '<path d="M4 9l1.5-5h13L20 9"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/>',
     lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
@@ -141,7 +154,9 @@
     mensagemPadrao: 'Olá! Vim pela plataforma de Acessos.',
     recompensa: { ativa: true, quantidade: 1, msgRecebida: '+{qtd} {acessos} {recebidos}!', msgJaRecebida: 'Você já recebeu seu Acesso de hoje! Seu saldo está guardado. Volte amanhã para receber mais {qtd} {acessos}.' },
     notas: { ativa: true, acessosPorNota: 1, limiteDia: 5, soMesAtual: true },
-    pwa: { ativo: true, texto: 'Instalar app', diasSemMostrar: 7, arquivos: false },
+    pwa: { ativo: true, texto: 'Instalar app', diasSemMostrar: 7, arquivos: false, maisAtivo: true, maisTitulo: 'Instalar app', maisTexto: 'Tenha o app na tela inicial do celular, com ícone, como um aplicativo de verdade.' },
+    atalhos: [],
+    convite: { ativo: true, titulo: 'Indicar um amigo', texto: 'Peça para seu amigo apontar a câmera do celular para este QR code. O app abre no telefone dele e ele já pode instalar.', mensagem: 'Conheça o app {nome}! Abra este link e instale no seu celular: {link}', link: '', boasTitulo: 'Você foi convidado!', boasTexto: 'Instale o app para acompanhar ofertas, ganhar Acessos e resgatar produtos.', boasBotao: 'Instalar app', boasContinuar: 'Continuar no navegador' },
     popups: { ativo: true, atrasoSeg: 2 },
     stories: { ativo: true, nome: 'Em alta', imagem: '', duracaoPadrao: 5 },
     textos: Object.assign({}, AL.TEXTOS_PADRAO),
@@ -164,6 +179,8 @@
     cf.popups = Object.assign({}, d.popups, (c.config || {}).popups || {});
     out.popups = out.popups.filter(x => x && typeof x === 'object');
     cf.stories = Object.assign({}, d.stories, (c.config || {}).stories || {});
+    cf.convite = Object.assign({}, d.convite, (c.config || {}).convite || {});
+    cf.atalhos = Array.isArray((c.config || {}).atalhos) ? c.config.atalhos.filter(x => x && typeof x === 'object' && x.id) : [];
     out.stories = out.stories.filter(x => x && typeof x === 'object');
     out.comercios = out.comercios.filter(x => x && typeof x === 'object').map(x => Object.assign({}, x, { cnpj: String(x.cnpj || '').replace(/\D/g, '') }));
     out.config = cf;

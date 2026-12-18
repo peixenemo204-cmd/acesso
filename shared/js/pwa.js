@@ -37,12 +37,32 @@
     return `<p>No menu do navegador (⋮), toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</p>`;
   }
 
+  /* instala (ou ensina a instalar). opts.inline: elemento onde mostrar o passo a passo em vez de abrir uma janela */
+  async function instalar(opts) {
+    opts = opts || {};
+    if (evt) {
+      try { evt.prompt(); const r = await evt.userChoice; evt = null; if (r && r.outcome === 'accepted') { AL.store.set(ST, Object.assign(lerSt(), { instalou: true })); const f = document.getElementById('pwa-fab'); if (f) f.remove(); return 'ok'; } return 'recusou'; } catch (e) { evt = null; }
+    }
+    const h = `<div class="prose">${passos()}</div>`;
+    if (opts.inline) { opts.inline.hidden = false; opts.inline.innerHTML = h; return 'passos'; }
+    AL.sheet({ titulo: 'Instalar o app', html: `${h}<div class="acts"><button class="btn" id="pwa-ok">Entendi</button></div>`, onMount(el, close) { el.querySelector('#pwa-ok').onclick = () => close(null); } });
+    return 'passos';
+  }
+  /* botão fixo da aba Mais (não some, serve também para reinstalar depois de desinstalar) */
+  function maisHtml() {
+    const pw = AL.cfg().pwa || {}; if (pw.ativo === false || pw.maisAtivo === false) return '';
+    if (standalone()) return `<div class="mais-inst ok" role="status"><span class="mi-ic">${AL.ico('check')}</span><span class="mi-t"><b>App instalado neste aparelho</b><small>Você já está usando o app pela tela inicial.</small></span></div>`;
+    return `<button class="mais-inst" id="mais-inst" type="button"><span class="mi-ic">${AL.ico('download')}</span><span class="mi-t"><b>${E(pw.maisTitulo || 'Instalar app')}</b><small>${E(pw.maisTexto || '')}</small></span>${AL.ico('next')}</button>`;
+  }
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#mais-inst')) instalar(); });
+
   AL.pwa = {
+    instalar, maisHtml,
     estado() { return { evento: !!evt, standalone: standalone(), ios, safari }; },
     iniciar(app) {
       registrarSW(); manifestoProprio(app);
       const pw = AL.cfg().pwa || {}; if (pw.ativo === false || standalone()) return;
-      const st = lerSt(); if (st.instalou) return;
+      const st = lerSt();
       if (st.fechouEm && dias(st.fechouEm) < Math.max(0, Number(pw.diasSemMostrar) || 0)) return;
       const montar = () => {
         if (document.getElementById('pwa-fab')) return;

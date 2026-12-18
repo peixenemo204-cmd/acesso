@@ -1,6 +1,6 @@
 {
- "versao": 12,
- "atualizadoEm": "2026-12-17T18:24:54.014Z",
+ "versao": 13,
+ "atualizadoEm": "2026-12-18T02:06:32.747Z",
  "config": {
   "nomePlataforma": "Acessos",
   "cidade": "Campos Belos, GO",
@@ -140,7 +140,7 @@
    "id": "o_mx7waod3qnxqy",
    "criadoEm": "2026-12-03T18:42:49.434Z",
    "tipo": "comercial",
-   "status": "ativa",
+   "status": "pausada",
    "inicio": "",
    "fim": "",
    "superOferta": true,
@@ -164,7 +164,7 @@
    "id": "o_mx7xttpmx1t9e",
    "criadoEm": "2026-12-03T19:19:47.720Z",
    "tipo": "resgate",
-   "status": "ativa",
+   "status": "pausada",
    "inicio": "",
    "fim": "",
    "superOferta": true,
@@ -179,7 +179,7 @@
    "id": "o_mxamuwgds39o3",
    "criadoEm": "2026-12-05T17:16:12.079Z",
    "tipo": "desconto",
-   "status": "ativa",
+   "status": "pausada",
    "inicio": "",
    "fim": "",
    "superOferta": false,
@@ -337,7 +337,7 @@
    ],
    "inicio": "",
    "fim": "",
-   "status": "ativa"
+   "status": "pausada"
   },
   {
    "id": "s_mx5bdlymywwdy",
@@ -355,7 +355,7 @@
    ],
    "inicio": "",
    "fim": "",
-   "status": "ativa"
+   "status": "pausada"
   }
  ],
  "comercios": [
@@ -383,7 +383,7 @@
    "cnpj": "60387839000156",
    "endereco": "",
    "logo": "media/com-mxrsbuq54as.jpg",
-   "acessosPorNota": 2,
+   "acessosPorNota": 99999,
    "ativo": true,
    "programa": {
     "ativo": true,

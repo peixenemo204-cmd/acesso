@@ -143,7 +143,7 @@
           v.srcObject = stream; await v.play();
         } catch (e) { st.innerHTML = '<span class="err">Não foi possível usar a câmera (permissão negada ou indisponível). Use “Foto do QR” ou digite a chave.</span>'; return; }
         st.textContent = 'Aponte a câmera para o QR code da nota fiscal.';
-        let bd = null; if ('BarcodeDetector' in window) { try { bd = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { bd = null; } }
+        let bd = null; if ('BarcodeDetector' in window) { try { bd = new window.BarcodeDetector({ formats: ['qr_code', 'code_128', 'itf'] }); } catch (e) { bd = null; } }
         if (!bd) { try { await carregarJsQR(); } catch (e) { st.innerHTML = '<span class="err">Não foi possível carregar o leitor. Use “Foto do QR” ou digite a chave.</span>'; return; } }
         const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
         const volta = async () => {
@@ -151,7 +151,7 @@
           if (v.readyState >= 2 && v.videoWidth) {
             let txt = null;
             try {
-              if (bd) { const r = await bd.detect(v); if (r && r[0]) txt = r[0].rawValue; }
+              if (bd) { const r = await bd.detect(v); for (const b of r || []) { if (AL.nf.extrair(String(b.rawValue))) { txt = b.rawValue; break; } } }
               if (!txt && window.jsQR) { const k = Math.min(1, 720 / v.videoWidth); cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k); g.drawImage(v, 0, 0, cv.width, cv.height); const r = window.jsQR(g.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' }); if (r) txt = r.data; }
             } catch (e) { /* tenta de novo */ }
             if (txt) { parar(); close(null); aoLer(txt); return; }
@@ -171,42 +171,79 @@
   const LEITORES = ['code_128_reader', 'i2of5_reader'];
   /* devolve a chave de 44 números se o texto lido for uma chave válida (descarta leituras erradas) */
   const chaveDeBarras = t => { const ch = t && AL.nf.extrair(String(t)); return ch && AL.nf.dvOk(ch) ? ch : null; };
+  /* alguns cupons imprimem a chave em DOIS códigos de barras de 22 números: junta as duas metades (em qualquer ordem) */
+  const parte22 = t => { const d = String(t || '').replace(/\D/g, ''); return d.length === 22 ? d : null; };
+  const juntar = partes => { for (const a of partes) for (const b of partes) if (a !== b) { const ch = chaveDeBarras(a + b); if (ch) return ch; } return null; };
+  /* recebe os textos lidos de um quadro; acumula metades em `partes` e devolve a chave quando completar */
+  const acharChave = (lidos, partes) => { for (const t of lidos || []) { const ch = chaveDeBarras(t); if (ch) return ch; const p = parte22(t); if (p) partes.add(p); } return partes.size > 1 ? juntar([...partes]) : null; };
+  const lidosQuagga = r => (Array.isArray(r) ? r : [r]).map(x => x && x.codeResult && x.codeResult.code).filter(Boolean);
   async function lerFotoBarras(file) {
     await carregarQuagga();
     let bmp; try { bmp = await createImageBitmap(file); } catch (e) { bmp = await new Promise((ok, no) => { const i = new Image(), u = URL.createObjectURL(file); i.onload = () => ok(i); i.onerror = no; i.src = u; }); }
-    const W = bmp.width || bmp.naturalWidth, H = bmp.height || bmp.naturalHeight;
+    const W = bmp.width || bmp.naturalWidth, H = bmp.height || bmp.naturalHeight, partes = new Set();
     for (const max of [1600, 1000, 2400, 700]) for (const patch of ['medium', 'large', 'small']) {
       const k = Math.min(1, max / Math.max(W, H)); const cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k);
       const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(bmp, 0, 0, cv.width, cv.height);
       const url = cv.toDataURL('image/png');
-      const t = await new Promise(ok => { try { window.Quagga.decodeSingle({ src: url, numOfWorkers: 0, locate: true, inputStream: { size: Math.max(cv.width, cv.height), singleChannel: false }, locator: { patchSize: patch, halfSample: false }, decoder: { readers: LEITORES } }, r => ok(r && r.codeResult ? r.codeResult.code : null)); } catch (e) { ok(null); } });
-      const ch = chaveDeBarras(t); if (ch) return ch;
+      const t = await new Promise(ok => { try { window.Quagga.decodeSingle({ src: url, numOfWorkers: 0, locate: true, multiple: true, inputStream: { size: Math.max(cv.width, cv.height), singleChannel: false }, locator: { patchSize: patch, halfSample: false }, decoder: { readers: LEITORES, multiple: true } }, r => ok(lidosQuagga(r))); } catch (e) { ok([]); } });
+      const ch = acharChave(t, partes); if (ch) return ch;
     }
     return null;
   }
+  /* Câmera única para código de barras: usa o leitor nativo do navegador quando existe (rápido e preciso)
+     e, em paralelo, o QuaggaJS sobre quadros inteiros em alta resolução (também tenta girado). */
   function abrirCameraBarras(aoLer) {
-    let ativo = false, parado = false;
-    const parar = () => { parado = true; if (ativo) { try { window.Quagga.offDetected(); window.Quagga.stop(); } catch (e) { /* ignore */ } ativo = false; } };
+    let stream = null, parado = false, timer = null, nativo = null;
+    const parar = () => { parado = true; clearTimeout(timer); if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } };
     AL.sheet({
       titulo: 'Ler código de barras da nota', largo: true, fixo: true, semFoco: true,
-      html: `<div class="scanbox barras"><div id="qb-alvo" class="qb-alvo"></div><div class="scanframe wide"><i></i></div></div>
+      html: `<div class="scanbox barras"><video id="sc-v" playsinline muted autoplay></video><div class="scanframe wide"><i></i></div></div>
         <div class="small muted" id="sc-s" style="text-align:center;margin-top:10px" aria-live="polite">Abrindo a câmera…</div>
+        <div class="small muted" style="text-align:center;margin-top:4px">Dica: deixe o código deitado, bem esticado, com boa luz e a uns 15 a 20 cm. Se a nota estiver amassada, alise antes.</div>
         <div class="acts"><button class="btn ghost" id="sc-x">Cancelar</button></div>`,
       onClose: parar,
       async onMount(el, close) {
         el.querySelector('#sc-x').onclick = () => close(null);
-        const st = el.querySelector('#sc-s');
+        const st = el.querySelector('#sc-s'), v = el.querySelector('#sc-v');
         const falha = m => { st.innerHTML = `<span class="err">${m}</span>`; };
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.isSecureContext) return falha('A câmera só funciona em endereço seguro (https). Use “Foto” ou digite a chave.');
-        try { await carregarQuagga(); } catch (e) { return falha('Não foi possível carregar o leitor de código de barras. Use “Foto” ou digite a chave.'); }
-        if (parado) return;
-        window.Quagga.init({ inputStream: { type: 'LiveStream', target: el.querySelector('#qb-alvo'), constraints: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } },
-          locator: { patchSize: 'large', halfSample: false }, numOfWorkers: 0, frequency: 8, locate: true, decoder: { readers: LEITORES } }, err => {
-          if (err) return falha('Não foi possível usar a câmera (permissão negada ou indisponível). Use “Foto” ou digite a chave.');
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+          if (parado) { parar(); return; }
+          v.srcObject = stream; await v.play();
+          try { const tr = stream.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {}; const adv = {}; if (cap.focusMode && cap.focusMode.indexOf('continuous') >= 0) adv.focusMode = 'continuous'; if (Object.keys(adv).length) await tr.applyConstraints({ advanced: [adv] }); } catch (e) { /* foco automático não disponível */ }
+        } catch (e) { return falha('Não foi possível usar a câmera (permissão negada ou indisponível). Use “Foto” ou digite a chave.'); }
+        st.textContent = 'Aponte a câmera para o código de barras da nota fiscal.';
+        if ('BarcodeDetector' in window) { try { nativo = new window.BarcodeDetector({ formats: ['code_128', 'itf', 'qr_code'] }); } catch (e) { nativo = null; } }
+        try { await carregarQuagga(); } catch (e) { if (!nativo) return falha('Não foi possível carregar o leitor de código de barras. Use “Foto” ou digite a chave.'); }
+        const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
+        let n = 0, avisou = 0; const partes = new Set();
+        const quadro = rot => {
+          const W = v.videoWidth, H = v.videoHeight, k = Math.min(1, 1600 / Math.max(W, H));
+          const w = Math.round(W * k), h = Math.round(H * k);
+          if (rot) { cv.width = h; cv.height = w; g.setTransform(0, 1, -1, 0, h, 0); } else { cv.width = w; cv.height = h; g.setTransform(1, 0, 0, 1, 0, 0); }
+          g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(v, 0, 0, w, h);
+          return cv.toDataURL('image/png');
+        };
+        const quagga = (url, patch, tam) => new Promise(ok => { try { window.Quagga.decodeSingle({ src: url, numOfWorkers: 0, locate: true, multiple: true, inputStream: { size: tam, singleChannel: false }, locator: { patchSize: patch, halfSample: false }, decoder: { readers: LEITORES, multiple: true } }, r => ok(lidosQuagga(r))); } catch (e) { ok([]); } });
+        const volta = async () => {
           if (parado) return;
-          ativo = true; window.Quagga.start(); st.textContent = 'Deixe o código de barras da nota deitado, inteiro e bem iluminado dentro do quadro.';
-          window.Quagga.onDetected(r => { const ch = chaveDeBarras(r && r.codeResult && r.codeResult.code); if (ch && !parado) { parar(); close(null); aoLer(ch); } });
-        });
+          if (v.readyState >= 2 && v.videoWidth) {
+            let ch = null;
+            try {
+              if (nativo) { const r = await nativo.detect(v); ch = acharChave((r || []).map(b => b.rawValue), partes); }
+              if (!ch && window.Quagga && !parado) {
+                n++; const rot = n % 4 === 0, patch = n % 2 ? 'large' : 'medium';
+                const url = quadro(rot), tam = Math.max(cv.width, cv.height);
+                ch = acharChave(await quagga(url, patch, tam), partes);
+              }
+            } catch (e) { /* tenta de novo */ }
+            if (ch && !parado) { parar(); close(null); aoLer(ch); return; }
+            if (partes.size === 1 && !avisou) { avisou = 1; st.textContent = 'Li metade da chave. Agora aponte para o outro código de barras da nota.'; }
+          }
+          timer = setTimeout(volta, 120);
+        };
+        volta();
       }
     });
   }

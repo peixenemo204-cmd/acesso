@@ -1,6 +1,6 @@
 {
- "versao": 11,
- "atualizadoEm": "2026-12-17T17:01:19.171Z",
+ "versao": 12,
+ "atualizadoEm": "2026-12-17T18:24:54.014Z",
  "config": {
   "nomePlataforma": "Acessos",
   "cidade": "Campos Belos, GO",
@@ -387,12 +387,44 @@
    "ativo": true,
    "programa": {
     "ativo": true,
-    "produto": "Copo Stanley",
-    "descricao": "",
-    "imagem": "media/prem-mxrsdf1rbww.jpg",
-    "notasNecessarias": 3,
-    "validade": "",
-    "condicoes": ""
+    "premios": [
+     {
+      "id": "p1",
+      "produto": "Copo Stanley",
+      "descricao": "",
+      "imagem": "media/prem-mxrsdf1rbww.jpg",
+      "notasNecessarias": 3,
+      "validade": "",
+      "condicoes": ""
+     },
+     {
+      "id": "pr_mxrvpu72ac78w",
+      "produto": "Coca Cola lata",
+      "descricao": "",
+      "imagem": "media/prem-mxrvqamjtwu.jpg",
+      "notasNecessarias": 1,
+      "validade": "",
+      "condicoes": ""
+     },
+     {
+      "id": "pr_mxrvzi65j70r2",
+      "produto": "Cerveja Heineken",
+      "descricao": "",
+      "imagem": "media/prem-mxrw02nssz6.jpg",
+      "notasNecessarias": 2,
+      "validade": "",
+      "condicoes": ""
+     },
+     {
+      "id": "pr_mxrw15vmy696t",
+      "produto": "Monster Mango Loco",
+      "descricao": "",
+      "imagem": "media/prem-mxrw1rgj5hg.jpg",
+      "notasNecessarias": 1,
+      "validade": "",
+      "condicoes": ""
+     }
+    ]
    }
   }
  ],

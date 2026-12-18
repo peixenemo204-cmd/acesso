@@ -1,6 +1,6 @@
 {
- "versao": 10,
- "atualizadoEm": "2026-12-16T22:38:43.992Z",
+ "versao": 11,
+ "atualizadoEm": "2026-12-17T17:01:19.171Z",
  "config": {
   "nomePlataforma": "Acessos",
   "cidade": "Campos Belos, GO",
@@ -33,7 +33,7 @@
    "ativo": true,
    "nome": "Em alta",
    "imagem": "",
-   "duracaoPadrao": 5
+   "duracaoPadrao": 3
   },
   "textos": {
    "comoFunciona": "Acessos são a moeda de recompensa da plataforma.\n\n- Abra o app todos os dias e receba Acessos automaticamente.\n- Acumule Acessos na sua Carteira.\n- Escolha um produto na Loja e copie o código dele.\n- Em Resgatar, informe o código, confira os dados e confirme.\n- Envie o pedido pelo WhatsApp para combinar a entrega ou a retirada.",
@@ -376,6 +376,24 @@
     "validade": "",
     "condicoes": ""
    }
+  },
+  {
+   "id": "com_mxrsduzn8okfa",
+   "nome": "Rede Xavante",
+   "cnpj": "60387839000156",
+   "endereco": "",
+   "logo": "media/com-mxrsbuq54as.jpg",
+   "acessosPorNota": 2,
+   "ativo": true,
+   "programa": {
+    "ativo": true,
+    "produto": "Copo Stanley",
+    "descricao": "",
+    "imagem": "media/prem-mxrsdf1rbww.jpg",
+    "notasNecessarias": 3,
+    "validade": "",
+    "condicoes": ""
+   }
   }
  ],
  "popups": [
@@ -418,10 +436,10 @@
  ],
  "stories": [
   {
-   "id": "st_mxqpnsrv8tfn1",
+   "id": "st_mxrsvfluguvid",
    "titulo": "",
    "texto": "",
-   "imagem": "media/story-mxqpm3wpnbk.jpg",
+   "imagem": "media/story-mxrsv9dlpfu.jpg",
    "fundo": "laranja",
    "destino": {
     "tipo": "nenhum"
@@ -432,10 +450,10 @@
    "status": "ativo"
   },
   {
-   "id": "st_mxqpof4br5zc7",
+   "id": "st_mxrsvufa6yz9b",
    "titulo": "",
    "texto": "",
-   "imagem": "media/story-mxqpo2zp5g7.jpg",
+   "imagem": "media/story-mxrsvpz6z35.jpg",
    "fundo": "laranja",
    "destino": {
     "tipo": "nenhum"
@@ -446,10 +464,38 @@
    "status": "ativo"
   },
   {
-   "id": "st_mxqpp3fha8ko4",
+   "id": "st_mxrswksu8osb6",
    "titulo": "",
    "texto": "",
-   "imagem": "media/story-mxqpoufurq4.jpg",
+   "imagem": "media/story-mxrsza71uag.jpg",
+   "fundo": "laranja",
+   "destino": {
+    "tipo": "nenhum"
+   },
+   "duracao": 0,
+   "inicio": "",
+   "fim": "",
+   "status": "ativo"
+  },
+  {
+   "id": "st_mxrsxzkj1iqd9",
+   "titulo": "",
+   "texto": "",
+   "imagem": "media/story-mxrsxwsfgt9.jpg",
+   "fundo": "laranja",
+   "destino": {
+    "tipo": "nenhum"
+   },
+   "duracao": 0,
+   "inicio": "",
+   "fim": "",
+   "status": "ativo"
+  },
+  {
+   "id": "st_mxrsyncs3zoz4",
+   "titulo": "",
+   "texto": "",
+   "imagem": "media/story-mxrsyjwddwv.jpg",
    "fundo": "laranja",
    "destino": {
     "tipo": "nenhum"

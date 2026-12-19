@@ -1,6 +1,6 @@
 {
- "versao": 13,
- "atualizadoEm": "2026-12-18T02:06:32.747Z",
+ "versao": 14,
+ "atualizadoEm": "2026-12-19T00:11:37.524Z",
  "config": {
   "nomePlataforma": "Acessos",
   "cidade": "Campos Belos, GO",
@@ -23,7 +23,22 @@
    "ativo": true,
    "texto": "Instalar app",
    "diasSemMostrar": 0,
-   "arquivos": true
+   "arquivos": true,
+   "maisAtivo": true,
+   "maisTitulo": "Instalar app",
+   "maisTexto": "Tenha o app na tela inicial do celular, com ícone, como um aplicativo de verdade."
+  },
+  "atalhos": [],
+  "convite": {
+   "ativo": true,
+   "titulo": "Indicar um amigo",
+   "texto": "Peça para seu amigo apontar a câmera do celular para este QR code. O app abre no telefone dele e ele já pode instalar.",
+   "mensagem": "Conheça o app {nome}! Abra este link e instale no seu celular: {link}",
+   "link": "",
+   "boasTitulo": "Você foi convidado!",
+   "boasTexto": "Instale o app para acompanhar ofertas, ganhar Acessos e resgatar produtos.",
+   "boasBotao": "Instalar app",
+   "boasContinuar": "Continuar no navegador"
   },
   "popups": {
    "ativo": true,

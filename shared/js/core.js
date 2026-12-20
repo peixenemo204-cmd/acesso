@@ -129,6 +129,7 @@
     notasAviso: 'O QR code da nota não informa o valor da compra, por isso cada nota vale um número fixo de Acessos. A nota não é conferida na Receita: as regras e o controle de repetição valem só neste aparelho. Seus dados ficam guardados apenas neste navegador.',
     notasDesativada: 'A leitura de notas fiscais está desativada no momento.',
     notasMsgOk: 'Nota de {comercio} validada!',
+    notasAvisoFid: 'A nota não é conferida na Receita: as regras e o controle de repetição valem só neste aparelho. Seus dados ficam guardados apenas neste navegador.',
     notasMsgSemChave: 'Não encontrei a chave de acesso de uma nota fiscal neste QR code. Se o QR for de outro tipo, digite os 44 números da chave que aparecem na nota.',
     notasMsgChaveInvalida: 'A chave de acesso é inválida. Confira os 44 números e tente de novo.',
     notasMsgModelo: 'Este documento não é uma nota fiscal de venda (NF-e ou NFC-e).',
@@ -155,6 +156,7 @@
     recompensa: { ativa: true, quantidade: 1, msgRecebida: '+{qtd} {acessos} {recebidos}!', msgJaRecebida: 'Você já recebeu seu Acesso de hoje! Seu saldo está guardado. Volte amanhã para receber mais {qtd} {acessos}.' },
     notas: { ativa: true, acessosPorNota: 1, limiteDia: 5, soMesAtual: true },
     pwa: { ativo: true, texto: 'Instalar app', diasSemMostrar: 7, arquivos: false, maisAtivo: true, maisTitulo: 'Instalar app', maisTexto: 'Tenha o app na tela inicial do celular, com ícone, como um aplicativo de verdade.' },
+    modoFidelidade: false,
     atalhos: [],
     convite: { ativo: true, titulo: 'Indicar um amigo', texto: 'Peça para seu amigo apontar a câmera do celular para este QR code. O app abre no telefone dele e ele já pode instalar.', mensagem: 'Conheça o app {nome}! Abra este link e instale no seu celular: {link}', link: '', boasTitulo: 'Você foi convidado!', boasTexto: 'Instale o app para acompanhar ofertas, ganhar Acessos e resgatar produtos.', boasBotao: 'Instalar app', boasContinuar: 'Continuar no navegador' },
     popups: { ativo: true, atrasoSeg: 2 },
@@ -198,6 +200,8 @@
     return '../data/' + p + '?v=' + (AL.cat.versao || 0);
   };
   AL.cfg = () => AL.cat.config;
+  /* "Modo notas e fidelidade": esconde Loja, Acessos, saldo, recompensa diária e resgates */
+  AL.modoFid = () => !!(AL.cat && AL.cat.config && AL.cat.config.modoFidelidade);
 
   AL.carregarCatalogo = async function () {
     const CK = 'acessos.catalogo.cache.v1';
@@ -243,6 +247,7 @@
   /* Visão unificada de uma oferta (comercial ou resgate). Retorna null se não deve aparecer. */
   AL.ofertaView = function (o) {
     if (o.tipo === 'resgate') {
+      if (AL.modoFid()) return null;
       const p = AL.produtoPorId(o.produtoId);
       if (!p || p.status !== 'ativo' || AL.ehReais(p)) return null;
       return { o, tipo: 'resgate', id: o.id, titulo: o.titulo || p.nome, empresa: p.estabelecimento, imagem: p.imagem, descricao: o.descricao || p.descricao, produto: p,
@@ -506,7 +511,7 @@
     return `<nav class="bnav" aria-label="Navegação principal"><div class="in">` +
       it('inicio', '#/', 'home', 'Início') + it('ofertas', '#/ofertas', 'tag', 'Ofertas') +
       `<a href="${esc}" class="center ${ativo === 'notas' ? 'on' : ''}" aria-label="Escanear nota fiscal"><span class="orb">${AL.ico('scan')}</span><span class="t">Escanear nota</span></a>` +
-      it('carteira', '#/carteira', 'wallet', 'Carteira') + it('mais', '#/mais', 'dots', 'Mais') + `</div></nav>`;
+      (AL.modoFid() ? it('carteira', '#/carteira', 'gift', 'Meus prêmios') : it('carteira', '#/carteira', 'wallet', 'Carteira')) + it('mais', '#/mais', 'dots', 'Mais') + `</div></nav>`;
   };
   AL.topbarHtml = function (opt = {}) {
     const c = AL.cfg();
@@ -514,7 +519,7 @@
     const back = opt.voltar ? `<a class="iconbtn" href="${AL.esc(opt.voltar)}" aria-label="Voltar">${AL.ico('back')}</a>` : '';
     const brand = opt.titulo ? `<div class="grow"><div class="t1">${AL.esc(opt.titulo)}</div><div class="t2">${AL.esc(opt.sub || c.nomePlataforma)}</div></div>`
       : `<div class="brand">${logo}<div style="min-width:0"><div class="t1">${AL.esc(opt.nome || c.nomePlataforma)}</div><div class="t2">${AL.esc(c.cidade)}</div></div></div>`;
-    const pill = opt.semSaldo ? '' : `<a class="pill-saldo" data-saldo-target href="${opt.saldoHref || '#/carteira'}" aria-label="Seu saldo">${AL.coinMini()}<span data-saldo>${AL.int(AL.user.get().saldo)}</span></a>`;
+    const pill = opt.semSaldo || AL.modoFid() ? '' : `<a class="pill-saldo" data-saldo-target href="${opt.saldoHref || '#/carteira'}" aria-label="Seu saldo">${AL.coinMini()}<span data-saldo>${AL.int(AL.user.get().saldo)}</span></a>`;
     return `<header class="topbar">${back}${brand}${pill}</header>`;
   };
   AL.estadoHtml = (ic, titulo, txt, extra = '') => `<div class="state"><div class="big">${ic}</div><h3>${AL.esc(titulo)}</h3><p>${txt}</p>${extra}</div>`;

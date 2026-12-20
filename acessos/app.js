@@ -17,7 +17,7 @@
     const rc = AL.cfg().recompensa, u = AL.user.get(), h = AL.hoje();
     const q = Math.max(1, Math.floor(Number(rc.quantidade) || 1));
     recompensa.qtd = q;
-    if (!rc.ativa) { recompensa.estado = 'desativada'; return; }
+    if (AL.modoFid() || !rc.ativa) { recompensa.estado = 'desativada'; return; }
     if (u.ultimaRecompensa === h) { recompensa.estado = 'ja'; return; }
     recompensa = { estado: 'recebida', qtd: q, de: u.saldo, para: u.saldo + q, pendente: true };
     u.saldo += q; u.ultimaRecompensa = h; AL.user.save(u);
@@ -51,20 +51,21 @@
     /* sorteia até 2 anúncios distintos de uma só vez (conta a frequência uma vez cada) */
     const a2 = AL.ads.pick('A2', 2).map(a => `<section class="blk"><div class="adslot" data-pos="A2">${AL.adHtml(a)}</div></section>`);
     const html = `${AL.topbarHtml({ semSaldo: true })}
-      ${saldoCard()}${statusDiario()}
+      ${AL.modoFid() ? '' : saldoCard() + statusDiario()}
       ${AL.stories ? AL.stories.carrossel() : ''}
       ${AL.atalhos ? AL.atalhos.html() : ''}
       ${AL.catInfo.origem === 'cache-antigo' ? `<div class="notice warn mt">${AL.ico('alert')}<span>Não foi possível atualizar o catálogo. Exibindo o último conteúdo salvo neste aparelho.</span></div>` : ''}
       ${sp ? `<section class="blk">${AL.sponsorHtml(sp)}</section>` : ''}
       ${a2[0] || ''}
       ${dest.length ? `<section class="blk"><div class="blk-h"><h2>Ofertas em destaque</h2><a href="#/ofertas">Ver todas</a></div><div class="carousel">${dest.map(v => `<div>${P.ofertaCard(v)}</div>`).join('')}</div></section>` : ''}
-      <section class="blk"><div class="blk-h"><h2>Produtos para resgate</h2><a href="../loja/">Abrir a Loja</a></div>${P.produtosHome(4)}</section>
+      ${AL.modoFid() ? '' : `<section class="blk"><div class="blk-h"><h2>Produtos para resgate</h2><a href="../loja/">Abrir a Loja</a></div>${P.produtosHome(4)}</section>`}
       ${a2[1] || ''}`;
     return { html, nav: 'inicio', after: root => { animarRecompensaSeNecessario(); if (AL.stories) AL.stories.ligarCarrossel(document); } };
   }
 
   /* ---------- Carteira ---------- */
   function carteira() {
+    if (AL.modoFid()) return P.notasView(null, { meusPremios: true });
     const c = AL.cfg();
     const html = `${AL.topbarHtml({ titulo: 'Carteira', sub: c.nomePlataforma, semSaldo: true })}
       ${saldoCard()}${statusDiario()}
@@ -129,6 +130,7 @@
     return { ok: true, pedido: ped };
   }
   function resgatar(rt) {
+    if (AL.modoFid()) { location.hash = '#/'; return inicio(); }
     const html = `${AL.topbarHtml({ titulo: 'Resgatar', sub: 'Use seus Acessos' })}<div id="rg"></div>
       ${AL.slotBlock('A4')}`;
     return {

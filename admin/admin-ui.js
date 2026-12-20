@@ -49,7 +49,7 @@
     const rt = AL.parseHash(); let nome = rt.seg[0] || 'dashboard'; if (!ADM.V[nome]) nome = 'dashboard';
     const out = await ADM.V[nome](rt);
     const view = AL.$('#view'); if (!view) return;
-    view.innerHTML = ''; const box = document.createElement('div'); box.innerHTML = out.html; view.appendChild(box);
+    view.innerHTML = ''; const box = document.createElement('div'); box.innerHTML = (ADM.S.config.modoFidelidade && nome !== 'config' ? `<div class="notice warn mb" id="fid-banner">${AL.ico('alert')}<span><b>Modo notas e fidelidade ligado.</b> Loja, Acessos, saldo, recompensa diária e resgates estão ocultos para os clientes. <a href="#/config">Mudar em Configurações</a></span></div>` : '') + out.html; view.appendChild(box);
     AL.$$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === nome));
     AL.$('#atitle').textContent = (NAV.find(n => n[0] === nome) || [0, ''])[1];
     const pend = ADM.R.filter(r => r.estado === 'pendente').length; const c = AL.$('[data-cnt="resgates"]'); if (c) { c.textContent = pend; c.classList.toggle('hidden', !pend); }

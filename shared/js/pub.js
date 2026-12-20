@@ -147,7 +147,8 @@
     const c = AL.cfg(), ctx = P.ctx;
     const wa = AL.waLink(c.whatsapp, c.mensagemPadrao);
     const it = (href, ic, t, ext) => `<a class="menu-item" href="${E(href)}"${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${AL.ico(ic)}<span>${E(t)}</span>${AL.ico(ext ? 'ext' : 'next')}</a>`;
-    const outro = ctx.app === 'acessos' ? it('../loja/', 'store', 'Abrir a Loja') : it('../acessos/', 'wallet', 'Abrir o app Acessos');
+    const fid = AL.modoFid();
+    const outro = fid ? '' : (ctx.app === 'acessos' ? it('../loja/', 'store', 'Abrir a Loja') : it('../acessos/', 'wallet', 'Abrir o app Acessos'));
     const html = `${AL.topbarHtml({ titulo: 'Mais', sub: c.nomePlataforma })}
       <div class="page-title"><h1>Mais</h1></div>
       ${AL.pwa ? AL.pwa.maisHtml() : ''}
@@ -155,8 +156,8 @@
         ${ctx.app === 'acessos' ? it('#/notas', 'scan', 'Ler nota fiscal e programas') : it('../acessos/#/notas', 'scan', 'Ler nota fiscal e programas')}
         ${it('#/texto/comoFunciona', 'help', AL.TEXTOS_ROTULOS.comoFunciona)}
         ${it('#/texto/regras', 'book', AL.TEXTOS_ROTULOS.regras)}
-        ${it('#/texto/politicaResgate', 'gift', AL.TEXTOS_ROTULOS.politicaResgate)}
-        ${it('#/texto/acessos', 'info', AL.TEXTOS_ROTULOS.acessos)}
+        ${fid ? '' : it('#/texto/politicaResgate', 'gift', AL.TEXTOS_ROTULOS.politicaResgate)}
+        ${fid ? '' : it('#/texto/acessos', 'info', AL.TEXTOS_ROTULOS.acessos)}
         ${it('#/texto/armazenamentoLocal', 'shield', 'Armazenamento local e limitações')}
         ${wa ? it(wa, 'wa', 'Ajuda e contato pelo WhatsApp', true) : it('#/texto/contato', 'wa', 'Ajuda e contato')}
         ${it('#/texto/sobre', 'info', AL.TEXTOS_ROTULOS.sobre)}
@@ -194,6 +195,9 @@
       }
       const rt = AL.parseHash(); const nome = rt.seg[0] || 'inicio';
       let out;
+      if (AL.modoFid() && cfg.ctx.app === 'loja') {
+        root.innerHTML = `<div class="shell noNav">${AL.estadoHtml('🛍️', 'Loja indisponível', 'A Loja não está disponível no momento. Você pode ler notas fiscais e acompanhar seus prêmios de fidelidade no app.', '<a class="btn" href="../acessos/">Abrir o app</a>')}</div>`; return;
+      }
       try {
         const fn = cfg.rotas[nome];
         out = fn ? await fn(rt) : (nome === 'oferta' ? P.ofertaDetalhe(rt.seg[1]) : nome === 'ofertas' ? P.ofertasView() : nome === 'mais' ? P.maisView() : nome === 'texto' ? P.textoView(rt.seg[1]) : await cfg.rotas.inicio(rt));

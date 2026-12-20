@@ -34,11 +34,12 @@
   function destino(a) { const h = String(a.link || '').trim() || linkPadrao(a.id); return h; }
 
   function html() {
-    const it = lista().filter(a => a.ativo !== false && !(a.id === 'notas' && !(AL.notas && AL.notas.cfg().ativa)) && !(a.id === 'indicar' && AL.cfg().convite.ativo === false) && destino(a));
+    const fid = AL.modoFid();
+    const it = lista().filter(a => a.ativo !== false && !(fid && a.id === 'loja') && !(a.id === 'notas' && !(AL.notas && AL.notas.cfg().ativa)) && !(a.id === 'indicar' && AL.cfg().convite.ativo === false) && destino(a));
     if (!it.length) return '';
     return `<section class="atalhos" aria-label="Atalhos">${it.map(a => {
-      const h = destino(a), ex = externo(h);
-      return `<a class="atl ${a.destaque ? 'destaque' : ''}" href="${E(h)}"${ex && /^https?:/i.test(h) ? ' target="_blank" rel="noopener noreferrer"' : ''}${a.id === 'notas' ? ' id="atl-notas"' : ''} data-atl="${E(a.id)}"><span class="atl-ic">${AL.ico(a.icone || 'link')}</span><span class="atl-t">${E(a.nome)}</span></a>`;
+      const h = destino(a), ex = externo(h), nome = fid && a.id === 'notas' && a.nome === PADRAO[3].nome ? 'Junte notas e ganhe prêmios' : a.nome;
+      return `<a class="atl ${a.destaque ? 'destaque' : ''}" href="${E(h)}"${ex && /^https?:/i.test(h) ? ' target="_blank" rel="noopener noreferrer"' : ''}${a.id === 'notas' ? ' id="atl-notas"' : ''} data-atl="${E(a.id)}"><span class="atl-ic">${AL.ico(a.icone || 'link')}</span><span class="atl-t">${E(nome)}</span></a>`;
     }).join('')}</section>`;
   }
 
@@ -121,7 +122,7 @@
     const c = AL.cfg().convite, logo = AL.cfg().logo;
     const d = document.createElement('div'); d.id = 'conv-ov'; d.className = 'conv-ov'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', c.boasTitulo || 'Convite');
     d.innerHTML = `<div class="conv-in"><div class="conv-logo">${logo ? `<img src="${E(AL.mediaUrl(logo))}" alt="">` : AL.ico('gift')}</div>
-      <h1>${E(c.boasTitulo || '')}</h1><p>${E(c.boasTexto || '')}</p><div id="conv-passos" class="conv-passos" hidden></div>
+      <h1>${E(c.boasTitulo || '')}</h1><p>${E(AL.modoFid() && c.boasTexto === 'Instale o app para acompanhar ofertas, ganhar Acessos e resgatar produtos.' ? 'Instale o app para ler notas fiscais, juntar notas nos comércios parceiros e trocar por prêmios.' : (c.boasTexto || ''))}</p><div id="conv-passos" class="conv-passos" hidden></div>
       <button class="btn lg block conv-go" id="conv-go">${AL.ico('download')} ${E(c.boasBotao || 'Instalar app')}</button>
       <button class="conv-skip" id="conv-skip" type="button">${E(c.boasContinuar || 'Continuar no navegador')}</button></div>`;
     document.body.appendChild(d); document.body.style.overflow = 'hidden';

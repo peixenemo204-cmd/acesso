@@ -83,8 +83,8 @@
       const h = AL.hoje(); if (d.dia.d !== h) d.dia = { d: h, n: 0 };
       const lim = Math.floor(Number(cfg.limiteDia) || 0);
       if (lim > 0 && d.dia.n >= lim) return { ok: false, erro: AL.tpl(AL.texto('notasMsgLimite'), { limite: lim, notas: lim === 1 ? 'nota' : 'notas' }) };
-      const ac = this.acessosDe(c), u = AL.user.get(), de = u.saldo;
-      u.saldo += ac; AL.user.save(u);
+      const ac = AL.modoFid() ? 0 : this.acessosDe(c), u = AL.user.get(), de = u.saldo;
+      if (ac > 0) { u.saldo += ac; AL.user.save(u); }
       d.usadas[chave] = { em: new Date().toISOString(), c: c.id, a: ac };
       d.dia.n++;
       d.hist.unshift({ em: new Date().toISOString(), c: c.id, nome: c.nome, a: ac, num: info.numero, serie: info.serie });
@@ -321,9 +321,13 @@
     return `<section class="atalhos" aria-label="Atalhos">${t('../loja/', 'store', 'Ir para a Loja')}${wa ? t(E(wa), 'wa', 'Fale conosco', '', ' target="_blank" rel="noopener noreferrer"') : t('#/mais', 'wa', 'Fale conosco')}${g.ativa ? t('#/notas', 'scan', 'Ganhe Acessos com suas notas fiscais', 'destaque', ' id="atl-notas"') : ''}</section>`;
   };
 
-  P.notasView = function (rt) {
-    const g = AL.notas.cfg();
-    const html = `${AL.topbarHtml({ titulo: AL.texto('notasTitulo'), sub: 'Ganhe Acessos e prêmios' })}
+  P.notasView = function (rt, opt) {
+    opt = opt || {}; const fid = AL.modoFid(), g = Object.assign({}, AL.notas.cfg()); if (opt.meusPremios) g.ativa = false;
+    const avisoPadrao = AL.texto('notasAviso') === AL.TEXTOS_PADRAO.notasAviso;
+    const html = opt.meusPremios ? `${AL.topbarHtml({ titulo: 'Meus prêmios', sub: AL.cfg().nomePlataforma, semSaldo: true })}
+      <div class="page-title"><h1>Meus prêmios</h1><p>Seus cartões de fidelidade e as últimas notas lidas.</p></div>
+      ${AL.notas.cfg().ativa ? `<a class="btn block lg" href="#/notas">${AL.ico('scan')} Escanear nota fiscal</a>` : ''}
+      <div id="nf-dyn"></div>` : `${AL.topbarHtml({ titulo: AL.texto('notasTitulo'), sub: fid ? 'Junte notas e ganhe prêmios' : 'Ganhe Acessos e prêmios' })}
       <div class="page-title"><h1>${E(AL.texto('notasTitulo'))}</h1><p>${E(AL.texto('notasSub'))}</p></div>
       ${g.ativa ? `<section class="card glow" id="nf-box">
         <div class="row wrap"><button class="btn grow" id="nf-cam">${AL.ico('scan')} Ler QR code</button><button class="btn grow" id="nf-bar">${AL.ico('barcode')} Ler código de barras</button></div>
@@ -334,7 +338,7 @@
         <div class="small muted mt" id="nf-regras">${E(AL.tpl(AL.texto('notasRegras'), { mes: g.soMesAtual ? ', precisa ser do mês atual' : '', limite: Number(g.limiteDia) > 0 ? ` e há limite de ${Number(g.limiteDia)} por dia` : '' }))}</div></section>`
       : `<div class="notice warn">${AL.ico('alert')}<span>${E(AL.texto('notasDesativada'))}</span></div>`}
       <div id="nf-dyn"></div>
-      <div class="notice mt2">${AL.ico('info')}<span>${E(AL.texto('notasAviso'))}</span></div>`;
+      <div class="notice mt2">${AL.ico('info')}<span>${E(fid && avisoPadrao ? AL.TEXTOS_PADRAO.notasAvisoFid : AL.texto('notasAviso'))}</span></div>`;
     return {
       html, nav: 'notas',
       after(root) {
@@ -344,8 +348,8 @@
           const progs = cs.map(cartoesComercio).filter(Boolean);
           const hist = d.hist.slice(0, 8);
           dyn.innerHTML = `${progs.length ? `<section class="blk"><div class="blk-h"><h2>Programas de fidelidade</h2></div><div class="col" id="nf-progs">${progs.join('')}</div></section>` : ''}
-            <section class="blk"><div class="blk-h"><h2>Comércios parceiros</h2></div>${cs.length ? `<div class="col">${cs.map(c => `<div class="card row" style="gap:12px"><div class="pimg sm">${c.logo ? `<img src="${E(AL.mediaUrl(c.logo))}" alt="" loading="lazy">` : AL.ico('store2')}</div><div class="grow"><b>${E(c.nome)}</b>${c.endereco ? `<div class="small muted">${E(c.endereco)}</div>` : ''}</div><span class="badge gold">+${AL.int(AL.notas.acessosDe(c))} ${AL.plural(AL.notas.acessosDe(c), 'Acesso', 'Acessos')}</span></div>`).join('')}</div>` : `<div class="notice">${AL.ico('info')}<span>Ainda não há comércios parceiros cadastrados.</span></div>`}</section>
-            ${hist.length ? `<section class="blk"><div class="blk-h"><h2>Últimas notas lidas</h2></div><div class="col">${hist.map(h => `<div class="card row between"><div><b>${E(h.nome)}</b><div class="small muted">Nota nº ${E(h.num)} · ${E(AL.fmtDataHora(h.em))}</div></div><span class="badge ok">+${AL.int(h.a)}</span></div>`).join('')}</div></section>` : ''}`;
+            <section class="blk"><div class="blk-h"><h2>Comércios parceiros</h2></div>${cs.length ? `<div class="col">${cs.map(c => `<div class="card row" style="gap:12px"><div class="pimg sm">${c.logo ? `<img src="${E(AL.mediaUrl(c.logo))}" alt="" loading="lazy">` : AL.ico('store2')}</div><div class="grow"><b>${E(c.nome)}</b>${c.endereco ? `<div class="small muted">${E(c.endereco)}</div>` : ''}</div>${fid ? (AL.notas.premios(c).length ? '<span class="badge gold">Fidelidade</span>' : '') : `<span class="badge gold">+${AL.int(AL.notas.acessosDe(c))} ${AL.plural(AL.notas.acessosDe(c), 'Acesso', 'Acessos')}</span>`}</div>`).join('')}</div>` : `<div class="notice">${AL.ico('info')}<span>Ainda não há comércios parceiros cadastrados.</span></div>`}</section>
+            ${hist.length ? `<section class="blk"><div class="blk-h"><h2>Últimas notas lidas</h2></div><div class="col">${hist.map(h => `<div class="card row between"><div><b>${E(h.nome)}</b><div class="small muted">Nota nº ${E(h.num)} · ${E(AL.fmtDataHora(h.em))}</div></div>${fid ? '<span class="badge ok">Lida</span>' : `<span class="badge ok">+${AL.int(h.a)}</span>`}</div>`).join('')}</div></section>` : ''}`;
         };
         pintar();
         const mostrar = r => {

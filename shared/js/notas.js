@@ -42,7 +42,7 @@
   AL.notas = {
     get() { const d = Object.assign(padrao(), AL.store.get(NK, null) || {}); return d; },
     save(d) { AL.store.set(NK, d); },
-    cfg() { return Object.assign({ ativa: true, acessosPorNota: 1, limiteDia: 5, soMesAtual: true }, AL.cfg().notas || {}); },
+    cfg() { return Object.assign({ ativa: true, acessosPorNota: 1, limiteDia: 5, soMesAtual: true, festa: true }, AL.cfg().notas || {}); },
     comercios() { return (AL.cat.comercios || []).filter(c => c && c.ativo !== false); },
     comercioPorCnpj(cnpj) { return this.comercios().find(c => AL.cnpjLimpo(c.cnpj) === cnpj) || null; },
     acessosDe(c) { const g = this.cfg(); const v = c && c.acessosPorNota; return (v === '' || v == null || isNaN(Number(v))) ? Math.max(0, Math.floor(Number(g.acessosPorNota) || 0)) : Math.max(0, Math.floor(Number(v))); },
@@ -306,6 +306,58 @@
       } });
   }
 
+  /* ---------- festa ao validar uma nota (confete, check animado e progresso do cartão) ---------- */
+  function celebrar(r) {
+    return new Promise(fim => {
+      const g = AL.notas.cfg();
+      if (g.festa === false || document.getElementById('nf-fest')) return fim();
+      const reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const pg = r.programa, pronto = pg && pg.n >= pg.necessarias;
+      const chips = [];
+      if (r.acessos > 0) chips.push(`<span class="fest-chip gold">+${AL.int(r.acessos)} ${AL.plural(r.acessos, 'Acesso', 'Acessos')}</span>`);
+      if (pg) chips.push(`<span class="fest-chip">Cartão ${E(pg.produto)}: ${Math.min(pg.n, pg.necessarias)}/${pg.necessarias}</span>`);
+      if (r.escolher) chips.push('<span class="fest-chip">Escolha seu prêmio</span>');
+      const d = document.createElement('div'); d.id = 'nf-fest'; d.className = 'nf-fest' + (pronto ? ' pronto' : ''); d.setAttribute('role', 'status');
+      d.innerHTML = `<canvas class="fest-cv" aria-hidden="true"></canvas>
+        <div class="fest-card"><div class="fest-check"><svg viewBox="0 0 52 52" aria-hidden="true"><circle class="fc-c" cx="26" cy="26" r="23"/><path class="fc-p" d="M14 27l8 8 16-17"/></svg></div>
+          <h2>${pronto ? 'Prêmio liberado!' : 'Nota validada!'}</h2><p>${E(r.comercio.nome)}</p>
+          ${pg ? `<div class="fest-bar"><i style="width:0"></i></div>` : ''}
+          <div class="fest-chips">${chips.join('')}</div>
+          ${pronto ? `<div class="fest-gift">${AL.ico('gift')}<span>Retire no balcão em “Programas de fidelidade”</span></div>` : ''}
+          <small>Toque para continuar</small></div>`;
+      document.body.appendChild(d);
+      const cv = d.querySelector('.fest-cv'), ctx = cv.getContext('2d'); let raf = 0, parado = false;
+      const barra = d.querySelector('.fest-bar i'); if (barra) requestAnimationFrame(() => setTimeout(() => { barra.style.width = Math.min(100, pg.n / pg.necessarias * 100) + '%'; }, 450));
+      try { if (navigator.vibrate) navigator.vibrate(pronto ? [80, 50, 80, 50, 160] : [70, 40, 90]); } catch (e) { /* ignore */ }
+      const encerrar = () => { if (parado) return; parado = true; cancelAnimationFrame(raf); d.classList.add('sai'); setTimeout(() => { d.remove(); fim(); }, 280); };
+      d.addEventListener('click', encerrar); d.addEventListener('keydown', e => { if (e.key === 'Escape' || e.key === 'Enter') encerrar(); });
+      const total = reduz ? 1800 : (pronto ? 4200 : 3000); setTimeout(encerrar, total);
+      if (reduz) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr;
+      const cores = ['#ff6b00', '#ffb020', '#ffffff', '#2fcf6b', '#ff3d81', '#3aa0ff', '#ffd966'];
+      const n = pronto ? 220 : 150, ps = [];
+      for (let i = 0; i < n; i++) {
+        const lado = i % 3, ang = lado === 0 ? -Math.PI / 2 + (Math.random() - .5) * 1.2 : lado === 1 ? -Math.PI * 0.28 + (Math.random() - .5) * .8 : -Math.PI * 0.72 + (Math.random() - .5) * .8;
+        const v = (9 + Math.random() * 11) * dpr, ox = lado === 0 ? W / 2 : lado === 1 ? 0 : W, oy = lado === 0 ? H * 0.55 : H * 0.85;
+        ps.push({ x: ox, y: oy, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, w: (6 + Math.random() * 8) * dpr, h: (4 + Math.random() * 6) * dpr, r: Math.random() * 6, vr: (Math.random() - .5) * .35, c: cores[(Math.random() * cores.length) | 0], f: Math.random() < .25 });
+      }
+      let t0 = 0;
+      const quadro = t => {
+        if (parado) return; if (!t0) t0 = t; const dt = Math.min(2, (t - (quadro.u || t)) / 16.7); quadro.u = t;
+        ctx.clearRect(0, 0, W, H);
+        ps.forEach(p => {
+          p.vy += .32 * dpr * dt; p.vx *= .992; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+          const a = Math.max(0, 1 - Math.max(0, (t - t0 - total * .65)) / (total * .35)); if (a <= 0 || p.y > H + 40) return;
+          ctx.save(); ctx.globalAlpha = a; ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+          if (p.f) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2.2, 0, 7); ctx.fill(); } else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * (.4 + Math.abs(Math.cos(p.r * 2))));
+          ctx.restore();
+        });
+        raf = requestAnimationFrame(quadro);
+      };
+      raf = requestAnimationFrame(quadro);
+    });
+  }
+
   /* cartão de atalho para Home/Carteira */
   P.notasAtalho = function (app) {
     const g = AL.notas.cfg(); if (!g.ativa) return '';
@@ -358,7 +410,7 @@
           res.innerHTML = `<div class="notice ok">${AL.ico('check')}<span>${E(AL.tpl(AL.texto('notasMsgOk'), { comercio: r.comercio.nome }))} ${r.acessos > 0 ? `+${AL.int(r.acessos)} ${AL.plural(r.acessos, 'Acesso', 'Acessos')}. Seu saldo agora é de ${AL.acessosTxt(r.para)}.` : ''}${pg ? ` Cartão “${E(pg.produto)}”: ${Math.min(pg.n, pg.necessarias)}/${pg.necessarias}.` : ''}${r.escolher ? ' Escolha para qual prêmio esta nota vai.' : ''}</span></div>
             <button class="btn soft block mt" id="nf-outra">${AL.ico('scan')} Ler outra nota</button>`;
           const o = res.querySelector('#nf-outra'); if (o) o.onclick = () => abrirCamera(processar);
-          if (r.escolher) { setTimeout(() => escolherPremio(r.comercio, r.escolher.chave, pintar), 350); }
+          celebrar(r).then(() => { if (r.escolher) escolherPremio(r.comercio, r.escolher.chave, pintar); });
           if (r.acessos > 0) {
             const els = AL.$$('[data-saldo]'); els.forEach(e => { e.textContent = AL.int(r.de); });
             AL.flyCoin(AL.$('[data-saldo-target]'), 'receber').then(() => { AL.$$('[data-saldo]').forEach(e => AL.countUp(e, r.de, r.para, 800)); });

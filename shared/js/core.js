@@ -511,7 +511,7 @@
     return `<nav class="bnav" aria-label="Navegação principal"><div class="in">` +
       it('inicio', '#/', 'home', 'Início') + it('ofertas', '#/ofertas', 'tag', 'Ofertas') +
       `<a href="${esc}" class="center ${ativo === 'notas' ? 'on' : ''}" aria-label="Escanear nota fiscal"><span class="orb">${AL.ico('scan')}</span><span class="t">Escanear nota</span></a>` +
-      (AL.modoFid() ? it('carteira', '#/carteira', 'gift', 'Meus prêmios') : it('carteira', '#/carteira', 'wallet', 'Carteira')) + it('mais', '#/mais', 'dots', 'Mais') + `</div></nav>`;
+      (AL.modoFid() ? it('carteira', '#/carteira', 'gift', 'Prêmios') : it('carteira', '#/carteira', 'wallet', 'Carteira')) + it('mais', '#/mais', 'dots', 'Mais') + `</div></nav>`;
   };
   AL.topbarHtml = function (opt = {}) {
     const c = AL.cfg();

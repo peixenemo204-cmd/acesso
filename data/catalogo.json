@@ -1,6 +1,6 @@
 {
- "versao": 16,
- "atualizadoEm": "2026-12-19T07:49:01.075Z",
+ "versao": 17,
+ "atualizadoEm": "2026-12-19T07:55:19.167Z",
  "config": {
   "nomePlataforma": "Acessos",
   "cidade": "Campos Belos, GO",
@@ -29,7 +29,40 @@
    "maisTexto": "Tenha o app na tela inicial do celular, com ícone, como um aplicativo de verdade."
   },
   "modoFidelidade": true,
-  "atalhos": [],
+  "atalhos": [
+   {
+    "id": "loja",
+    "nome": "Ir para a Loja",
+    "icone": "store",
+    "link": "",
+    "ativo": true,
+    "destaque": false
+   },
+   {
+    "id": "contato",
+    "nome": "Fale conosco",
+    "icone": "wa",
+    "link": "",
+    "ativo": true,
+    "destaque": false
+   },
+   {
+    "id": "notas",
+    "nome": "Ganhe Acessos com suas notas fiscais",
+    "icone": "scan",
+    "link": "",
+    "ativo": true,
+    "destaque": false
+   },
+   {
+    "id": "indicar",
+    "nome": "Indicar um amigo",
+    "icone": "share",
+    "link": "",
+    "ativo": true,
+    "destaque": false
+   }
+  ],
   "convite": {
    "ativo": true,
    "titulo": "Indicar um amigo",

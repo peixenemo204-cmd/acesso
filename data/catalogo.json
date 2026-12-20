@@ -1,6 +1,6 @@
 {
- "versao": 15,
- "atualizadoEm": "2026-12-19T07:44:17.468Z",
+ "versao": 16,
+ "atualizadoEm": "2026-12-19T07:49:01.075Z",
  "config": {
   "nomePlataforma": "Acessos",
   "cidade": "Campos Belos, GO",
@@ -28,7 +28,7 @@
    "maisTitulo": "Instalar app",
    "maisTexto": "Tenha o app na tela inicial do celular, com ícone, como um aplicativo de verdade."
   },
-  "modoFidelidade": false,
+  "modoFidelidade": true,
   "atalhos": [],
   "convite": {
    "ativo": true,
